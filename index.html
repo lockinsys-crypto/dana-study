@@ -1698,7 +1698,7 @@ const home=()=>{const p=plan(),left=p.filter(x=>!x.done),untested=BANK.filter(s=
   <ol class="ul2">${o.map(ui=>{const k=s.id+'-'+ui,isD=st.done[k],isN=ui===nx;return `<li class="${isD?'d':isN?'n':''}">${isD?'✔':isN?'▶':'·'} ${esc(s.units[ui].n)}${r&&!isD&&r.units[ui]&&r.units[ui][0]/r.units[ui][1]<.6?' <small>약함</small>':''}${msTag(s.id,ui)}</li>`}).join('')}</ol>
   <div class="row">${nx!==undefined?`<button data-more="${s.id}" style="background:var(--c);color:#fff">다음 단원 공부</button>`:`<span class="jua" style="color:var(--ok)">모든 단원 완료!</span>`}<button class="ghost small" data-test="${s.id}">${r?'레벨테스트 다시':'레벨테스트'}</button></div></div></div>`}).join('');
  return header()+`<main class="wrap">
- <section class="goal"><div class="gh"><h2>오늘의 목표</h2><span class="gchips">공부 시간 ${sc&&!isParent()?`<b class="jua" style="font-size:20px">${SES().m}분 × ${SES().c}번</b> <small>아빠가 정해요</small>`:[20,30,40].map(n=>`<button data-sm="${n}" class="${SES().m===n?"on":""}">${n}분</button>`).join("")+[1,2].map(n=>`<button data-sn="${n}" class="${SES().c===n?"on":""}">${n}번</button>`).join("")}</span></div>
+ <section class="goal"><div class="gh"><h2>오늘의 목표</h2><span class="gchips">공부 시간 ${!isParent()?`<b class="jua" style="font-size:20px">${SES().m}분 × ${SES().c}번</b> <small>아빠가 정해요</small>`:[20,30,40].map(n=>`<button data-sm="${n}" class="${SES().m===n?"on":""}">${n}분</button>`).join("")+[1,2].map(n=>`<button data-sn="${n}" class="${SES().c===n?"on":""}">${n}번</button>`).join("")}</span></div>
  <div class="glist">${goals().map(g=>`<div class="gi ${g.v>=g.m?'ok':''}"><span class="chk">${g.v>=g.m?'✔':''}</span><span class="gt">${g.t}</span><div class="bar"><i style="width:${g.v/g.m*100}%"></i></div><small>${g.v}/${g.m}</small></div>`).join('')}</div>
  ${day().done?'<p class="gdone jua">오늘의 목표를 모두 해냈어요!</p>':''}</section>
  ${questBox()}
@@ -1848,7 +1848,7 @@ app.addEventListener('click',e=>{const a=e.target.closest('a.vid');if(a){day().w
  if(b.dataset.more){const sid=b.dataset.more,ui=nextUnit(sid);return runItem({k:'more-'+sid,sid,ui})}
  if(b.dataset.fav){st.fav=st.fav===b.dataset.fav?null:b.dataset.fav;save();return render()}
  if(b.dataset.lesson){const[a,u,k]=b.dataset.lesson.split(':');lessonNow(a,+u,k);sess.course=k;return}
- if(b.dataset.sm||b.dataset.sn){if(sc&&!isParent())return toast("공부 시간은 아빠 폰에서 정해요");const S0=SES();st.ses={m:b.dataset.sm?+b.dataset.sm:S0.m,c:b.dataset.sn?+b.dataset.sn:S0.c};
+ if(b.dataset.sm||b.dataset.sn){if(!isParent())return toast("공부 시간은 아빠 폰(가족 연결의 부모님 폰)에서 정해요");const S0=SES();st.ses={m:b.dataset.sm?+b.dataset.sm:S0.m,c:b.dataset.sn?+b.dataset.sn:S0.c};
   if(sc&&isParent()){st.goalAt=Date.now();writeLocal();doPush();toast("단아 태블릿에도 "+st.ses.m+"분씩 하루 "+st.ses.c+"번으로 적용돼요");return render()}save();return render()}
  if(b.dataset.test)return startTest(b.dataset.test);
  if(b.dataset.pr){const[a,u]=b.dataset.pr.split(':');return startPractice(a,+u)}
@@ -2163,7 +2163,7 @@ addEventListener('hashchange',()=>handleJoinUrl(location.hash));
  try{A.addListener('appUrlOpen',e=>handleJoinUrl(e&&e.url));A.getLaunchUrl&&A.getLaunchUrl().then(r=>r&&r.url&&handleJoinUrl(r.url)).catch(()=>{})}catch(e){}})();
 
 // ===== 공부 알림 (안드로이드 앱에서만) =====
-const APPV='2026.12.20k';
+const APPV='2026.12.20l';
 const NK='dana-noti';
 const capN=()=>{const c=window.Capacitor;if(!c||!(c.isNativePlatform&&c.isNativePlatform()))return null;return (c.Plugins&&c.Plugins.LocalNotifications)||(c.registerPlugin&&c.registerPlugin('LocalNotifications'))||null};
 let noti=(()=>{try{return Object.assign({on:true,h:18,m:0,asked:false},JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){return{on:true,h:18,m:0,asked:false}}})();
