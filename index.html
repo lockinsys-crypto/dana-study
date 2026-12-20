@@ -213,6 +213,16 @@ footer button{font-size:15px;min-height:44px;padding:6px 14px}
 @media (min-width:760px){.qb.side{display:grid;grid-template-columns:minmax(300px,440px) 1fr;column-gap:18px;align-items:start}
  .qb.side>.inrow{grid-column:1/-1}.qb.side>.kp{grid-column:1;grid-row:2;max-width:none}.qb.side>p.note{grid-column:1;grid-row:3}
  .qb.side>.pad{grid-column:2;grid-row:2/span 2;margin-top:14px}.qb.side #pad{height:330px}.qb.side .padq{display:none}}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;font-size:.82em;margin:0 .14em;text-align:center}
+.fr .nu{border-bottom:.09em solid currentColor;padding:0 .18em .04em;min-width:.8em}.fr .de{padding:.04em .18em 0;min-width:.8em}.fr.mx{margin-left:.06em}
+.ch button .fr{font-size:.9em}
+.fin{display:inline-flex;align-items:center;gap:8px;min-height:72px;padding:6px 12px;border:3px solid var(--c,var(--acc));border-radius:16px;background:var(--bg);font:34px Jua,sans-serif;color:var(--ink)}
+.fin.done{border-color:var(--line);font-size:30px}.fin.done .fr{font-size:.85em}
+.fin .fbx{font:inherit;color:inherit;background:transparent;margin:0;display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:48px;padding:0 8px;border:2px dashed var(--line);border-radius:10px;cursor:pointer}
+.fin .fbx.cur{border:3px solid var(--c,var(--acc));background:var(--card)}
+.fstk{display:inline-flex;flex-direction:column;align-items:center;gap:3px}.fstk i{display:block;width:100%;min-width:60px;border-top:3px solid var(--ink)}.fin .fstk .fbx{min-height:42px;font-size:28px}
+.kp{gap:8px;max-width:400px}.kp button{min-height:50px;font-size:24px;border-width:2px}
+@media (min-width:760px){.qb.side{grid-template-columns:minmax(260px,380px) 1fr}}
 </style>
 </head>
 <body>
@@ -1519,7 +1529,7 @@ const dueList=()=>(st.notes||[]).filter(n=>!n.fixed).filter(n=>(n.due||today())<
 const yt=id=>'https://www.youtube.com/watch?v='+id;
 // 개념 카드 HTML (full=true면 다른 방법까지)
 const concept=(sid,ui,full)=>{const c=C[sid]&&C[sid][ui];if(!c)return '';const u=SUB[sid].units[ui];
- return `<div class="cc" style="--c:${SUB[sid].c}"><h3>${esc(u.n)} 핵심 정리</h3><ol>${c.k.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+ return `<div class="cc${sid==='ma'?' fx':''}" style="--c:${SUB[sid].c}"><h3>${esc(u.n)} 핵심 정리</h3><ol>${c.k.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
  ${c.w?`<div class="why"><b>왜 그럴까?</b><p>${esc(c.w)}</p></div>`:''}
  ${full&&c.a?`<div class="alt"><b>다른 계산 방법 <small>교과서 밖 방법도 있어요. 편한 걸 골라 써요.</small></b>${c.a.map(x=>`<div><strong>${esc(x[0])}</strong><span>${esc(x[1])}</span></div>`).join('')}</div>`:''}
  ${c.v?`<div class="vids">${c.v.map(v=>`<a class="vid" href="${yt(v[0])}" target="_blank" rel="noopener">▶ ${esc(v[1])}<small>${esc(v[2]||'')}${v[3]?' · '+esc(v[3]):''}</small></a>`).join('')}</div>`:''}</div>`};
@@ -1621,7 +1631,7 @@ const resolve=(q,ok,r)=>{r.ok=ok;tick();sess.pick=q.typ==='c'?r.pick:-1;sess.r=r
 const next=()=>{const s=sess;if(!s||s.pick===null)return;
  if(s.mode==='test'){const q=s.qs[s.i];if(q.step===1){const ok=s.log[s.log.length-1].ok;const n=similar(s.sid,q.ui,ok?3:1,s.av,true);if(n){n.step=2;s.av.add(n.t);s.qs.push(n)}}
   if(!s.qs[s.i+1]&&q.ui+1<G5(s.sid)){const n=similar(s.sid,q.ui+1,2,s.av,true);if(n){n.step=1;s.av.add(n.t);s.qs.push(n)}}}
- s.i++;s.pick=null;s.essay=null;s.r=null;if(s.i>=s.qs.length)finish();else{if(s.qs[s.i].gate&&!s.qs[s.i].gateDone){s.gw=0;view='gate'}render();scrollTo(0,0)}};
+ s.i++;s.pick=null;s.essay=null;s.r=null;s.fi=null;if(s.i>=s.qs.length)finish();else{if(s.qs[s.i].gate&&!s.qs[s.i].gateDone){s.gw=0;view='gate'}render();scrollTo(0,0)}};
 const finish=()=>{const s=sess;
  if(s.mode==='test'){const sub=SUB[s.sid];const units=sub.units.filter(u=>!u.pre).map(()=>[0,3]);
   // 단원 점수: ★★→★★★ 모두 맞힘 3, ★★만 2, ★★ 틀리고 ★ 맞힘 1, 모두 틀림 0
@@ -1727,7 +1737,7 @@ const notes=()=>{const all=st.notes,on=open(),grad=all.length-on.length,due=dueL
  <p class="note">오답은 1일 → 3일 → 7일 → 14일 → 30일 뒤에 같은 유형의 새 문제로 다시 나와요. 연속 2번 맞히면 졸업해요.</p>
  <section><div class="row" style="align-items:center;margin-bottom:14px"><h2 style="margin:0;flex:1">오답노트</h2>${due.length?`<button id="review" style="background:var(--acc);color:#fff">오늘 복습 ${due.length}문제</button>`:''}${on.length?`<button class="ghost" id="mix">남은 오답 미리 풀기</button>`:''}</div>
  <div class="chips"><button class="${noteF==='all'?'on':''}" data-f="all">전체</button>${BANK.map(s=>`<button class="${noteF===s.id?'on':''}" data-f="${s.id}" style="--c:${s.c}">${s.name}</button>`).join('')}<label class="tg"><input type="checkbox" id="showfixed" ${showFixed?'checked':''}> 졸업한 문제도 보기</label></div>
- ${list.length?`<div class="nlist">${list.map(n=>{const s=SUB[n.sid],c=C[n.sid]&&C[n.sid][n.ui],isDue=!n.fixed&&(n.due||today())<=today();return `<article class="nt ${n.fixed?'done':''}" style="--c:${s.c}">
+ ${list.length?`<div class="nlist">${list.map(n=>{const s=SUB[n.sid],c=C[n.sid]&&C[n.sid][n.ui],isDue=!n.fixed&&(n.due||today())<=today();return `<article class="nt ${n.fixed?'done':''}${n.sid==='ma'?' fx':''}" style="--c:${s.c}">
   <div class="nh"><span class="tag">${s.name}</span><span class="tag ghost2">${esc((s.units[n.ui]||{n:''}).n)}</span>${n.typ&&n.typ!=='c'?`<span class="tag" style="background:var(--soft)">${TYPN[n.typ]}</span>`:''}<small>${md(n.date)} · ${n.n}번 틀림</small></div>
   <div class="srs">${n.fixed?`<b style="color:var(--ok)">${md(n.fixed)} 졸업 ✔</b>`:`<span class="dots">${GAP.map((g,i)=>`<i class="${i<(n.stage||0)?'on':''}"></i>`).join('')}</span><b class="${isDue?'due':''}">${isDue?'오늘 복습':md(n.due)+' 복습'}</b>${n.streak?'<small>1번 맞힘, 한 번 더 맞히면 졸업</small>':''}`}</div>
   <div class="qt sm">${esc(n.t)}</div>
@@ -1763,6 +1773,7 @@ const quiz=()=>{const s=sess,q=s.qs[s.i],sub=SUB[q.sid],done=s.pick!==null,ok=do
  if(q.typ==='c')body=`<div class="ch">${q.ch.map((c,k)=>`<button data-a="${k}" class="${done?(k===q.ans?'ok':k===s.pick?'no':''):(q.cut===k?'cut':'')}" ${done||q.cut===k?'disabled':''}><span class="k">${MK[k]}</span><span>${esc(c)}</span></button>`).join('')}</div>`;
  else if(q.typ==='e'){const w=s.essay!=null;
   body=`<textarea id="tin" class="ein" rows="4" placeholder="생각을 문장으로 써 보세요. 아래 연습장에 펜으로 써도 돼요" ${w?'disabled':''}>${esc(s.essay||'')}</textarea>`+(w?`<div class="model"><b>모범 답안</b><p>${esc(q.model)}</p><b>내 답에 이것이 들어 있나요?</b><ul class="pts">${q.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${done?'':`<p class="note">모범 답안과 똑같지 않아도 괜찮아요. 중요한 내용이 들어 있으면 "맞았어요"를 눌러요.</p><div class="row"><button data-self="1" style="background:var(--ok);color:#fff">맞았어요</button><button data-self="0" class="ghost">다시 볼게요</button></div>`}</div>`:`<div class="row" style="margin-top:12px"><button id="tsub" style="background:var(--c);color:#fff">다 썼어요</button></div>`)}
+ else if(q.typ==='n')body=numBody(q,s,done);
  else{body=`<div class="inrow"><input id="tin" class="tin" ${q.typ==='n'?'inputmode="none"':''} autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${q.typ==='n'?'답을 써요':'답을 써요'}" value="${done?esc(s.r.mine):''}" ${done?'disabled':''}>${q.unit?`<span class="unit jua">${esc(q.unit)}</span>`:''}${q.typ==='s'&&!done?'<button id="tsub" style="background:var(--c);color:#fff">확인</button>':''}</div>`+
   (q.typ==='n'&&!done?`<div class="kp">${['7','8','9','⌫','4','5','6','/','1','2','3','과','0','.','C'].map(k=>`<button data-k="${k}" class="${'⌫/과.C'.includes(k)?'op':''}">${k==='C'?'지우기':k}</button>`).join('')}<button id="tsub" class="go">확인</button></div><p class="note">분수는 3 / 4, 대분수는 1 과 2 / 3 순서로 눌러요.</p>`:'')}
  let fb='';
@@ -1775,7 +1786,7 @@ const quiz=()=>{const s=sess,q=s.qs[s.i],sub=SUB[q.sid],done=s.pick!==null,ok=do
    +(!ok&&cc&&!nx?`<details class="more"><summary>개념 다시 보기</summary>${concept(q.sid,q.ui,true)}</details>`:'')}
  return `<main class="wrap" style="--c:${sub.c}"><div class="qtop"><button class="ghost" id="quit">← 그만하기</button><span class="jua" style="font-size:22px">${title} · ${s.i+1} / ${total}</span>${s.combo>=2?`<span class="combo">${s.combo}연속 정답!</span>`:'<span></span>'}</div>
  <div class="prog"><i style="width:${(s.i+(done?1:0))/total*100}%"></i></div>
- <div class="qcard">${s.mode==='mix'?`<span class="tag">${sub.name}</span>`:''}<span class="tag">${esc((sub.units[q.ui]||{n:''}).n)}</span>${q.typ!=='c'?`<span class="tag" style="background:var(--soft)">${TYPN[q.typ]}</span>`:''}<span class="stars">${'★'.repeat(q.d)}${'☆'.repeat(3-q.d)}</span>${q.retry?'<span class="tag" style="background:var(--acc)">비슷한 문제로 재도전</span>':''}
+ <div class="qcard${q.sid==='ma'?' fx':''}">${s.mode==='mix'?`<span class="tag">${sub.name}</span>`:''}<span class="tag">${esc((sub.units[q.ui]||{n:''}).n)}</span>${q.typ!=='c'?`<span class="tag" style="background:var(--soft)">${TYPN[q.typ]}</span>`:''}<span class="stars">${'★'.repeat(q.d)}${'☆'.repeat(3-q.d)}</span>${q.retry?'<span class="tag" style="background:var(--acc)">비슷한 문제로 재도전</span>':''}
  <div class="qt">${esc(q.t)}</div>${q.sid==='en'&&enPart(q.t)?`<div class="row" style="margin:-10px 0 16px">${spk(enPart(q.t),'문제 듣기')}${q.typ==='c'&&q.ch.every(c=>hasEn(c)&&!/[가-힣]/.test(c))?spk(q.ch.join('. '),'보기 듣기'):''}</div>`:''}
  ${!done&&s.mode!=='test'&&cc&&q.typ!=='e'?`<div class="hint">${q.h?`<div class="hb"><b>💡 힌트 1</b> ${esc(hintLine(q,cc))}</div>`:''}${q.h>=2?`<div class="hb"><b>💡 힌트 2</b> 틀린 보기 하나를 지웠어요.</div>`:''}${(q.h||0)<(q.typ==='c'?2:1)?`<button class="ghost small" id="hint">💡 힌트 보기 ${(q.h||0)+1}/${q.typ==='c'?2:1} <small>(맞히면 XP 절반)</small></button>`:''}</div>`:''}
  ${q.typ==='n'&&!done&&padOn(q)?`<div class="qb side">${body}${padBox(q)}</div>`:body+padBox(q)}${fb}
@@ -1802,6 +1813,27 @@ document.addEventListener('pointermove',e=>{if(!padCur||e.pointerId!==padCur.id)
  const n=padCur.s.p.length,ev=e.getCoalescedEvents?e.getCoalescedEvents():[];(ev.length?ev:[e]).forEach(v=>padCur.s.p.push(padPt(c,v)));padSeg(c,padCur.s,n)},{passive:false});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(padCur&&e.pointerId===padCur.id)padCur=null}));
 addEventListener('resize',()=>{if(view==='quiz')padInit()});
+// ===== 분수: 교과서처럼 분자는 위, 분모는 아래로 보여요. 답도 자연수 칸·분자 칸·분모 칸에 써요 =====
+const FXR=/(^|[^\d\/.])(\d+)\s*(?:과|와)\s*(\d+)\/(\d+)|(\d+)\/(\d+)/g;
+const fxStr=t=>String(t).replace(FXR,(m,pre,w,n,d,n2,d2)=>w!==undefined?`${pre}${w}<span class="fr mx"><span class="nu">${n}</span><span class="de">${d}</span></span>`:`<span class="fr"><span class="nu">${n2}</span><span class="de">${d2}</span></span>`);
+const fracify=root=>{if(!root)return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];let n;while(n=tw.nextNode()){const p=n.parentElement;if(!p||p.closest('#hint,.nofx,script,style,textarea'))continue;FXR.lastIndex=0;if(FXR.test(n.nodeValue))ns.push(n)}
+ ns.forEach(t=>{const sp=document.createElement('span');sp.innerHTML=fxStr(esc(t.nodeValue));t.replaceWith(...sp.childNodes)})};
+const fiNew=()=>({w:'',n:'',d:'',cur:'w',f:0});
+const fiStr=f=>f.f?((f.w?f.w+'과 ':'')+f.n+'/'+f.d):f.w;
+const KP=[['7'],['8'],['9'],['⌫','⌫'],['4'],['5'],['6'],['F','분수'],['1'],['2'],['3'],['.','.'],['0'],['N','다음 칸'],['C','지우기']];
+const numBody=(q,s,done)=>{const f=s.fi||(s.fi=fiNew());
+ const box=k=>`<button class="fbx ${k} ${!done&&f.cur===k?'cur':''}" data-fb="${k}">${esc(f[k])||'&nbsp;'}</button>`;
+ const shown=done?`<span class="fin done">${fxStr(esc(s.r&&s.r.mine||''))}</span>`:`<span class="fin">${box('w')}${f.f?`<span class="fstk">${box('n')}<i></i>${box('d')}</span>`:''}</span>`;
+ return `<div class="inrow"><input id="tin" type="hidden" value="${esc(done?(s.r&&s.r.mine)||'':fiStr(f))}">${shown}${q.unit?`<span class="unit jua">${esc(q.unit)}</span>`:''}</div>`+
+ (done?'':`<div class="kp">${KP.map(([k,l])=>`<button data-k="${k}" class="${l?'op':''}">${l||k}</button>`).join('')}<button id="tsub" class="go">확인</button></div><p class="note nofx">분수는 <b>분수</b>를 누르고 위 칸(분자), 아래 칸(분모) 순서로 써요. 대분수는 자연수를 먼저 쓰고 <b>분수</b>를 눌러요. 칸을 눌러서 고칠 수도 있어요.</p>`)};
+const numKey=k=>{if(!sess||sess.pick!==null)return;const q=sess.qs[sess.i];if(!q||q.typ!=='n')return;const f=sess.fi||(sess.fi=fiNew());
+ if(k==='C')sess.fi=fiNew();
+ else if(k==='F'){if(f.f&&!f.n&&!f.d){f.f=0;f.cur='w'}else{f.f=1;f.cur=f.n?'d':'n'}}
+ else if(k==='N'){const o=f.f?['w','n','d']:['w'];f.cur=o[(o.indexOf(f.cur)+1)%o.length]}
+ else if(k==='⌫'){if(f[f.cur])f[f.cur]=f[f.cur].slice(0,-1);else if(f.cur==='d')f.cur='n';else if(f.cur==='n'){if(!f.d)f.f=0;f.cur='w'}}
+ else if(k==='.'){if(f.cur==='w'&&!f.w.includes('.'))f.w+=(f.w?'':'0')+'.'}
+ else if(/^\d$/.test(k)){if(f[f.cur].length<7){f[f.cur]+=k;if(f.cur==='n'&&f.n.length>=1&&false)f.cur='d'}}
+ render()};
 const result=()=>{const s=sess;
  if(s.mode==='test'){const sub=SUB[s.sid],r=st.res[s.sid];return header()+`<main class="wrap" style="--c:${sub.c}">
   <div class="big"><div><div class="jua">${sub.name} 레벨</div><div class="n">Lv.${r.lv+1}</div></div><div><div class="lvn">${LV[r.lv][0]}</div><div>${r.n}문제 중 ${r.ok}개 정답 · 점수 ${r.p}점<br>+30 XP 완주 보너스</div></div></div>
@@ -1832,11 +1864,13 @@ const checkSent=()=>{if(!sc||!isParent())return;const s=st.sent;if(!s||!s.at)ret
  d.addEventListener('click',ev=>{if(ev.target.id==='sentok'||ev.target===d){try{localStorage.setItem(SENTK,String(s.at))}catch(e){}d.remove()}})};
 const shareBtn='<button id="share" style="background:#fee500;color:#191919">아빠에게 보내기</button>';
 const render=()=>{if(view!=='speed')stopSpeed();app.innerHTML=view==='speed'?speedView():view==='cards'?cardsView():view==='play'?playView():view==='shop'?shop():view==='gate'?gate():view==='quiz'?quiz():view==='result'?result():view==='notes'?notes():view==='concepts'?concepts():view==='learn'?learn():view==='report'?report():home();
- const ti=document.getElementById('tin');if(ti&&!ti.disabled&&view==='quiz'){try{ti.focus({preventScroll:true})}catch(e){}}if(view==='quiz')padInit()};
+ const ti=document.getElementById('tin');if(ti&&!ti.disabled&&view==='quiz'){try{ti.focus({preventScroll:true})}catch(e){}}if(view==='quiz')padInit();app.querySelectorAll('.fx').forEach(fracify)};
 
 // ===== 이벤트 =====
 app.addEventListener('click',e=>{const a=e.target.closest('a.vid');if(a){day().watch++;if(view==='gate'){sess.gw=1;setTimeout(render,300)}checkGoal();save();return}
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.fb){if(sess&&sess.fi&&sess.pick===null){sess.fi.cur=b.dataset.fb;render()}return}
+ if(b.dataset.k!==undefined&&sess&&sess.qs&&sess.qs[sess.i]&&sess.qs[sess.i].typ==='n')return numKey(b.dataset.k);
  if(b.dataset.k!==undefined){const el=document.getElementById('tin');if(!el||el.disabled)return;const k=b.dataset.k;
   if(k==='⌫')el.value=el.value.slice(0,-1);else if(k==='C')el.value='';else if(k==='과')el.value=el.value.replace(/\s+$/,'')+'과 ';else el.value+=k;return}
  if(b.id==='padopen'){lsS(PADK.open,'1');return render()}
@@ -1871,6 +1905,7 @@ app.addEventListener('click',e=>{const a=e.target.closest('a.vid');if(a){day().w
 app.addEventListener('change',e=>{if(e.target.id==='showfixed'){showFixed=e.target.checked;render()}});
 addEventListener('keydown',e=>{if(view!=='quiz'||!sess)return;const q=sess.qs[sess.i];if(!q)return;
  if(sess.pick===null){if(q.typ==='c'){if(e.key&&e.key.length===1&&'1234'.includes(e.key))answer(+e.key-1)}
+  else if(q.typ==='n'){const m={'/':'F','Backspace':'⌫','Tab':'N','Escape':'C'},k=/^[0-9.]$/.test(e.key)?e.key:m[e.key];if(e.key==='Enter'){e.preventDefault();submitText()}else if(k){e.preventDefault();numKey(k)}}
   else if(e.key==='Enter'&&q.typ!=='e'&&e.target&&e.target.id==='tin'){e.preventDefault();submitText()}}
  else if(e.key==='Enter'&&!(e.target&&e.target.tagName==='TEXTAREA')){e.preventDefault();next()}});
 // 힌트 1: 문제와 가장 많이 겹치는 개념 한 줄
@@ -2168,7 +2203,7 @@ addEventListener('hashchange',()=>handleJoinUrl(location.hash));
  try{A.addListener('appUrlOpen',e=>handleJoinUrl(e&&e.url));A.getLaunchUrl&&A.getLaunchUrl().then(r=>r&&r.url&&handleJoinUrl(r.url)).catch(()=>{})}catch(e){}})();
 
 // ===== 공부 알림 (안드로이드 앱에서만) =====
-const APPV='2026.12.20m';
+const APPV='2026.12.20n';
 const NK='dana-noti';
 const capN=()=>{const c=window.Capacitor;if(!c||!(c.isNativePlatform&&c.isNativePlatform()))return null;return (c.Plugins&&c.Plugins.LocalNotifications)||(c.registerPlugin&&c.registerPlugin('LocalNotifications'))||null};
 let noti=(()=>{try{return Object.assign({on:true,h:18,m:0,asked:false},JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){return{on:true,h:18,m:0,asked:false}}})();
