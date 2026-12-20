@@ -1121,7 +1121,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
  if(b.id==='fcode'){famOpen=!famOpen;return render()}
  if(b.id==='fpull'){await pull(true);toast('최신 기록으로 맞췄어요');return render()}
  if(b.id==='fcopy'){try{await navigator.clipboard.writeText(famCode());toast('복사했어요')}catch(_){toast('코드를 길게 눌러 복사해 주세요')}return}
- if(b.id==='fsend'){const t='단아 공부 앱 가족 연결 코드예요. 앱 → 부모님 탭 → 가족 연결에 붙여 넣어 주세요. 아빠·엄마 폰은 "부모님 폰으로 연결", 단아 폰·태블릿은 "단아 기기로 연결"을 눌러요.\n'+famCode();
+ if(b.id==='fsend'){const t=famShareText();
   try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('복사했어요. 카톡에 붙여 넣어 주세요')}}catch(_){}return}
  if(b.id==='foff'){const d=document.createElement('div');d.className='dlg';d.innerHTML='<div><h3>가족 연결을 끊을까요?</h3><p>이 기기의 기록은 그대로 남고, 더 이상 다른 기기와 맞추지 않아요. 같은 코드로 다시 연결할 수 있어요.</p><div class="row"><button id="fno">취소</button><button class="ghost" id="fyes">끊기</button></div></div>';document.body.appendChild(d);
   d.addEventListener('click',ev=>{if(ev.target.id==='fyes'){sc=null;saveSc();setSync('이 기기에 저장');render()}if(ev.target.id==='fyes'||ev.target.id==='fno'||ev.target===d)d.remove()})}
@@ -1130,8 +1130,33 @@ if(sc){setSync('☁️ 가족 연결됨');if(isParent())view='report';pull()}
 document.addEventListener('visibilitychange',()=>{if(!sc)return;if(document.visibilityState==='visible')pull();else if(!isParent()&&pushT){clearTimeout(pushT);doPush()}});
 setInterval(()=>{if(sc&&document.visibilityState==='visible'&&Date.now()-lastPull>(isParent()?20000:60000))pull()},5000);
 
+// --- 카톡 링크로 연결: https://…/dana-study/#join=코드 (브라우저) 또는 danastudy://join?c=코드 (설치된 앱)
+const SITE='https://lockinsys-crypto.github.io/dana-study/',APK=SITE+'dana.apk';
+const isNative=()=>{const c=window.Capacitor;return !!(c&&c.isNativePlatform&&c.isNativePlatform())};
+const codeFromUrl=u=>{try{u=decodeURIComponent(String(u||''))}catch(e){u=String(u||'')}const c=parseCode(u);return c?'DANA-'+c.id+'.'+c.k:''};
+const famShareText=()=>`단아 공부 앱 가족 연결이에요.\n\n① 앱이 없으면 먼저 설치하세요 (안드로이드)\n${APK}\n\n② 설치했으면 이 링크를 눌러 연결하세요\n${SITE}#join=${famCode()}\n\n링크가 안 되면 앱 → 부모님 탭 → 가족 연결에 아래 코드를 붙여 넣으세요.\n${famCode()}`;
+const joinAsk=code=>{if(!code)return;if(sc&&famCode()===code)return toast('이미 이 코드로 연결돼 있어요');
+ const d=document.createElement('div');d.className='dlg';
+ d.innerHTML=`<div><h3>가족 연결 코드를 받았어요</h3><p>이 기기는 누구 거예요?</p>${sc?'<p class="note">지금 연결은 끊고 새 코드로 연결해요.</p>':''}<div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><button id="jp">아빠·엄마 폰 (기록 보기)</button><button id="jk" class="ghost">단아 폰·태블릿 (공부하는 기기)</button><button id="jn" class="ghost">취소</button></div></div>`;
+ document.body.appendChild(d);d.addEventListener('click',ev=>{const id=ev.target.id;if(id==='jp'||id==='jk'){d.remove();famJoin(code,id==='jp'?'parent':'kid')}else if(id==='jn'||ev.target===d)d.remove()})};
+const joinLanding=code=>{const d=document.createElement('div');d.className='dlg';
+ const intent=`intent://join?c=${encodeURIComponent(code)}#Intent;scheme=danastudy;package=io.github.lockinsys.dana;end`;
+ d.innerHTML=`<div><h3>단아 공부 가족 연결</h3><p>안드로이드 폰이면 아래 순서대로 눌러 주세요.</p><div class="row" style="flex-direction:column;align-items:stretch;gap:8px">
+ <a href="${APK}" style="text-decoration:none"><button style="width:100%">① 앱 설치하기 (처음 한 번)</button></a>
+ <a href="${esc(intent)}" style="text-decoration:none"><button style="width:100%">② 앱에서 열어 연결하기</button></a>
+ <button id="lcopy" class="ghost">코드 복사 (앱에 직접 붙여 넣기)</button><button id="lweb" class="ghost">이 화면에서 바로 쓰기</button></div>
+ <p class="note" style="margin-top:8px">설치할 때 "출처를 알 수 없는 앱" 허용을 물으면 허용해 주세요. ②가 안 되면 앱을 열고 부모님 탭 → 가족 연결에 코드를 붙여 넣으세요.</p></div>`;
+ document.body.appendChild(d);d.addEventListener('click',async ev=>{const id=ev.target.id;
+  if(id==='lcopy'){try{await navigator.clipboard.writeText(code);toast('코드를 복사했어요')}catch(_){toast(code)}}
+  if(id==='lweb'){d.remove();joinAsk(code)}})};
+const handleJoinUrl=u=>{const code=codeFromUrl(u);if(!code)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(isNative())joinAsk(code);else joinLanding(code);return true};
+handleJoinUrl(location.hash);
+addEventListener('hashchange',()=>handleJoinUrl(location.hash));
+(()=>{const c=window.Capacitor;if(!isNative())return;const A=(c.Plugins&&c.Plugins.App)||(c.isPluginAvailable&&c.isPluginAvailable('App')&&c.registerPlugin&&c.registerPlugin('App'));if(!A)return;
+ try{A.addListener('appUrlOpen',e=>handleJoinUrl(e&&e.url));A.getLaunchUrl&&A.getLaunchUrl().then(r=>r&&r.url&&handleJoinUrl(r.url)).catch(()=>{})}catch(e){}})();
+
 // ===== 공부 알림 (안드로이드 앱에서만) =====
-const APPV='2026.12.20f';
+const APPV='2026.12.20g';
 const NK='dana-noti';
 const capN=()=>{const c=window.Capacitor;if(!c||!(c.isNativePlatform&&c.isNativePlatform()))return null;return (c.Plugins&&c.Plugins.LocalNotifications)||(c.registerPlugin&&c.registerPlugin('LocalNotifications'))||null};
 let noti=(()=>{try{return Object.assign({on:true,h:18,m:0,asked:false},JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){return{on:true,h:18,m:0,asked:false}}})();
