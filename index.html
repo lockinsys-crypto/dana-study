@@ -209,6 +209,10 @@ footer button{font-size:15px;min-height:44px;padding:6px 14px}
 .padbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.padbar b small{font:14px 'Nanum Gothic',sans-serif;color:var(--soft)}
 .padbar span{display:flex;gap:6px;flex-wrap:wrap}.padbar button{min-height:42px;padding:2px 12px;font-size:16px;background:transparent;color:var(--ink);border:2px solid var(--line)}.padbar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #pad{display:block;width:100%;height:340px;touch-action:none;border-radius:10px;background:#fffef6 repeating-linear-gradient(0deg,transparent 0 33px,#e6e3d6 33px 34px)}#pad.pe{height:280px}
+.padq{font:20px Jua,sans-serif;color:var(--ink);margin:0 2px 8px;line-height:1.35}
+@media (min-width:760px){.qb.side{display:grid;grid-template-columns:minmax(300px,440px) 1fr;column-gap:18px;align-items:start}
+ .qb.side>.inrow{grid-column:1/-1}.qb.side>.kp{grid-column:1;grid-row:2;max-width:none}.qb.side>p.note{grid-column:1;grid-row:3}
+ .qb.side>.pad{grid-column:2;grid-row:2/span 2;margin-top:14px}.qb.side #pad{height:330px}.qb.side .padq{display:none}}
 </style>
 </head>
 <body>
@@ -1774,16 +1778,17 @@ const quiz=()=>{const s=sess,q=s.qs[s.i],sub=SUB[q.sid],done=s.pick!==null,ok=do
  <div class="qcard">${s.mode==='mix'?`<span class="tag">${sub.name}</span>`:''}<span class="tag">${esc((sub.units[q.ui]||{n:''}).n)}</span>${q.typ!=='c'?`<span class="tag" style="background:var(--soft)">${TYPN[q.typ]}</span>`:''}<span class="stars">${'★'.repeat(q.d)}${'☆'.repeat(3-q.d)}</span>${q.retry?'<span class="tag" style="background:var(--acc)">비슷한 문제로 재도전</span>':''}
  <div class="qt">${esc(q.t)}</div>${q.sid==='en'&&enPart(q.t)?`<div class="row" style="margin:-10px 0 16px">${spk(enPart(q.t),'문제 듣기')}${q.typ==='c'&&q.ch.every(c=>hasEn(c)&&!/[가-힣]/.test(c))?spk(q.ch.join('. '),'보기 듣기'):''}</div>`:''}
  ${!done&&s.mode!=='test'&&cc&&q.typ!=='e'?`<div class="hint">${q.h?`<div class="hb"><b>💡 힌트 1</b> ${esc(hintLine(q,cc))}</div>`:''}${q.h>=2?`<div class="hb"><b>💡 힌트 2</b> 틀린 보기 하나를 지웠어요.</div>`:''}${(q.h||0)<(q.typ==='c'?2:1)?`<button class="ghost small" id="hint">💡 힌트 보기 ${(q.h||0)+1}/${q.typ==='c'?2:1} <small>(맞히면 XP 절반)</small></button>`:''}</div>`:''}
- ${body}${padBox(q)}${fb}
+ ${q.typ==='n'&&!done&&padOn(q)?`<div class="qb side">${body}${padBox(q)}</div>`:body+padBox(q)}${fb}
  </div></main>`};
 // ===== 연습장: 수학 문제와 서술형에서 펜으로 풀이를 써요. 채점하지 않고 이 기기의 화면에만 있어요(저장·가족 연결 없음) =====
 const PADK={pen:'dana-pad-pen',open:'dana-pad-open',fin:'dana-pad-finger'};
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let padTool='pen',padCur=null;
-const padBox=q=>{if(!q||!(q.sid==='ma'||q.typ==='e'))return '';const op=q.typ==='e'||lsG(PADK.open)==='1',fin=lsG(PADK.fin)==='1';
+const padOn=q=>!!q&&(q.sid==='ma'||q.typ==='e')&&(q.typ==='e'||lsG(PADK.open)==='1');
+const padBox=q=>{if(!q||!(q.sid==='ma'||q.typ==='e'))return '';const op=padOn(q),fin=lsG(PADK.fin)==='1';
  if(!op)return `<div class="row" style="margin-top:12px"><button class="ghost small" id="padopen">✏️ 연습장 열기</button></div>`;
  return `<div class="pad"><div class="padbar"><b class="jua">✏️ 연습장 <small>${q.typ==='e'?'펜으로 써도 돼요. 다 쓰면 "다 썼어요"를 눌러요':'풀이를 써 보세요'}</small></b><span><button data-pt="pen" class="${padTool==='pen'?'on':''}">펜</button><button data-pt="er" class="${padTool==='er'?'on':''}">지우개</button><button id="padclr">모두 지우기</button><button id="padfin" class="${fin?'on':''}">손가락으로도 쓰기</button>${q.typ==='e'?'':'<button id="padclose">닫기</button>'}</span></div>
- <canvas id="pad" class="${q.typ==='e'?'pe':''}"></canvas><small class="note">${fin?'손가락으로도 써져요.':'펜으로 쓰면 손바닥이 화면에 닿아도 괜찮아요.'} 연습장은 채점하지 않아요.</small></div>`};
+ <div class="padq">${esc(q.t)}</div><canvas id="pad" class="${q.typ==='e'?'pe':''}"></canvas><small class="note">${fin?'손가락으로도 써져요.':'펜으로 쓰면 손바닥이 화면에 닿아도 괜찮아요.'} 연습장은 채점하지 않아요.</small></div>`};
 const padPt=(c,e)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width]};
 const padSeg=(c,s,from)=>{const x=c.getContext&&c.getContext('2d');if(!x)return;const W=c.getBoundingClientRect().width||1,p=s.p;
  x.save();x.globalCompositeOperation=s.e?'destination-out':'source-over';x.strokeStyle='#1d2433';x.lineWidth=s.e?24:2.8;x.lineCap='round';x.lineJoin='round';x.beginPath();
@@ -2163,7 +2168,7 @@ addEventListener('hashchange',()=>handleJoinUrl(location.hash));
  try{A.addListener('appUrlOpen',e=>handleJoinUrl(e&&e.url));A.getLaunchUrl&&A.getLaunchUrl().then(r=>r&&r.url&&handleJoinUrl(r.url)).catch(()=>{})}catch(e){}})();
 
 // ===== 공부 알림 (안드로이드 앱에서만) =====
-const APPV='2026.12.20l';
+const APPV='2026.12.20m';
 const NK='dana-noti';
 const capN=()=>{const c=window.Capacitor;if(!c||!(c.isNativePlatform&&c.isNativePlatform()))return null;return (c.Plugins&&c.Plugins.LocalNotifications)||(c.registerPlugin&&c.registerPlugin('LocalNotifications'))||null};
 let noti=(()=>{try{return Object.assign({on:true,h:18,m:0,asked:false},JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){return{on:true,h:18,m:0,asked:false}}})();
