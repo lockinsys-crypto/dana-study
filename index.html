@@ -1048,7 +1048,7 @@ addEventListener('keydown',e=>{if(view==='speed'&&spd&&!spd.over&&'1234'.include
  if(view==='cards'&&wc&&!wc.done){if(e.key===' '){e.preventDefault();wc.flip=!wc.flip;render()}else if(wc.flip&&(e.key==='1'||e.key==='2'))cardMark(e.key==='2')}});
 
 // ===== 가족 연결: 단아 기기와 부모님 폰 기록 동기화 (암호화해서 아빠 Firebase에 저장) =====
-const SYK='dana-sync-v1',FB={pid:'',key:''};// 아빠 구글 Firebase(Firestore) 프로젝트
+const SYK='dana-sync-v1',FB={pid:'dana-study',key:''};// 아빠 구글 Firebase(Firestore) 프로젝트
 const SURL=id=>'https://firestore.googleapis.com/v1/projects/'+FB.pid+'/databases/(default)/documents/fam/'+encodeURIComponent(id)+(FB.key?'?key='+FB.key:'');
 let sc=(()=>{try{return JSON.parse(localStorage.getItem(SYK)||'null')}catch(e){return null}})();
 const saveSc=()=>{try{sc?localStorage.setItem(SYK,JSON.stringify(sc)):localStorage.removeItem(SYK)}catch(e){}};
@@ -1131,7 +1131,7 @@ document.addEventListener('visibilitychange',()=>{if(!sc)return;if(document.visi
 setInterval(()=>{if(sc&&document.visibilityState==='visible'&&Date.now()-lastPull>(isParent()?20000:60000))pull()},5000);
 
 // ===== 공부 알림 (안드로이드 앱에서만) =====
-const APPV='2026.12.20e';
+const APPV='2026.12.20f';
 const NK='dana-noti';
 const capN=()=>{const c=window.Capacitor;if(!c||!(c.isNativePlatform&&c.isNativePlatform()))return null;return (c.Plugins&&c.Plugins.LocalNotifications)||(c.registerPlugin&&c.registerPlugin('LocalNotifications'))||null};
 let noti=(()=>{try{return Object.assign({on:true,h:18,m:0,asked:false},JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){return{on:true,h:18,m:0,asked:false}}})();
