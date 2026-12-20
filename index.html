@@ -1063,7 +1063,7 @@ const open_=async(b,k)=>{if(!b||b.app!=='dana'||!b.d)throw new Error('form');let
 const sGet=async id=>{const r=await fetch(SURL(id),{cache:'no-store'});if(r.status===404)throw new Error('gone');if(!r.ok)throw new Error('http '+r.status);const j=await r.json();return JSON.parse(j.fields.b.stringValue)};
 const sPut=async(id,blob)=>{const r=await fetch(SURL(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{b:{stringValue:JSON.stringify(blob)}}})});if(!r.ok)throw new Error('http '+r.status)};
 const famCode=()=>sc?'DANA-'+sc.id+'.'+sc.k:'';
-const parseCode=t=>{const m=/DANA-([A-Za-z0-9_-]{6,80})\.([A-Za-z0-9_-]{20,30})/.exec(String(t||'').replace(/\s/g,''));return m?{id:m[1],k:m[2]}:null};
+const parseCode=t=>{t=String(t||'');try{t=decodeURIComponent(t)}catch(e){}t=t.replace(/[\s\u200b-\u200f\u2060\ufeff]/g,'');const m=/DANA-([A-Za-z0-9_-]{20})\.([A-Za-z0-9_-]{22})/.exec(t);return m?{id:m[1],k:m[2]}:null};
 // 두 기기 기록 합치기: 오답·완료 단원·배지·날짜별 기록은 합치고, 숫자는 큰 쪽
 const mergeSt=(a,b)=>{const m=Object.assign({},b,a);const o=(x,y)=>Object.assign({},y||{},x||{});
  m.done=o(a.done,b.done);m.mastered=o(a.mastered,b.mastered);m.badges=o(b.badges,a.badges);m.seen=o(a.seen,b.seen);m.words=o(b.words,a.words);m.ua=o(b.ua,a.ua);
@@ -1157,7 +1157,7 @@ addEventListener('hashchange',()=>handleJoinUrl(location.hash));
  try{A.addListener('appUrlOpen',e=>handleJoinUrl(e&&e.url));A.getLaunchUrl&&A.getLaunchUrl().then(r=>r&&r.url&&handleJoinUrl(r.url)).catch(()=>{})}catch(e){}})();
 
 // ===== 공부 알림 (안드로이드 앱에서만) =====
-const APPV='2026.12.20h';
+const APPV='2026.12.20i';
 const NK='dana-noti';
 const capN=()=>{const c=window.Capacitor;if(!c||!(c.isNativePlatform&&c.isNativePlatform()))return null;return (c.Plugins&&c.Plugins.LocalNotifications)||(c.registerPlugin&&c.registerPlugin('LocalNotifications'))||null};
 let noti=(()=>{try{return Object.assign({on:true,h:18,m:0,asked:false},JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){return{on:true,h:18,m:0,asked:false}}})();
