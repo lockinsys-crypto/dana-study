@@ -210,9 +210,8 @@ footer button{font-size:15px;min-height:44px;padding:6px 14px}
 .padbar span{display:flex;gap:6px;flex-wrap:wrap}.padbar button{min-height:42px;padding:2px 12px;font-size:16px;background:transparent;color:var(--ink);border:2px solid var(--line)}.padbar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #pad{display:block;width:100%;height:340px;touch-action:none;border-radius:10px;background:#fffef6 repeating-linear-gradient(0deg,transparent 0 33px,#e6e3d6 33px 34px)}#pad.pe{height:280px}
 .padq{font:20px Jua,sans-serif;color:var(--ink);margin:0 2px 8px;line-height:1.35}
-@media (min-width:760px){.qb.side{display:grid;grid-template-columns:minmax(300px,440px) 1fr;column-gap:18px;align-items:start}
- .qb.side>.inrow{grid-column:1/-1}.qb.side>.kp{grid-column:1;grid-row:2;max-width:none}.qb.side>p.note{grid-column:1;grid-row:3}
- .qb.side>.pad{grid-column:2;grid-row:2/span 2;margin-top:14px}.qb.side #pad{height:330px}.qb.side .padq{display:none}}
+@media (min-width:760px){.qb.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
+ .qb.side>.pad{margin-top:14px;position:sticky;top:8px}.qb.side #pad{height:420px}.qb.side #pad.pe{height:360px}.qb.side .padq{display:none}.qb.side .kp{max-width:400px}}
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;font-size:.82em;margin:0 .14em;text-align:center}
 .fr .nu{border-bottom:.09em solid currentColor;padding:0 .18em .04em;min-width:.8em}.fr .de{padding:.04em .18em 0;min-width:.8em}.fr.mx{margin-left:.06em}
 .ch button .fr{font-size:.9em}
@@ -222,7 +221,6 @@ footer button{font-size:15px;min-height:44px;padding:6px 14px}
 .fin .fbx.cur{border:3px solid var(--c,var(--acc));background:var(--card)}
 .fstk{display:inline-flex;flex-direction:column;align-items:center;gap:3px}.fstk i{display:block;width:100%;min-width:60px;border-top:3px solid var(--ink)}.fin .fstk .fbx{min-height:42px;font-size:28px}
 .kp{gap:8px;max-width:400px}.kp button{min-height:50px;font-size:24px;border-width:2px}
-@media (min-width:760px){.qb.side{grid-template-columns:minmax(260px,380px) 1fr}}
 </style>
 </head>
 <body>
@@ -1789,7 +1787,7 @@ const quiz=()=>{const s=sess,q=s.qs[s.i],sub=SUB[q.sid],done=s.pick!==null,ok=do
  <div class="qcard${q.sid==='ma'?' fx':''}">${s.mode==='mix'?`<span class="tag">${sub.name}</span>`:''}<span class="tag">${esc((sub.units[q.ui]||{n:''}).n)}</span>${q.typ!=='c'?`<span class="tag" style="background:var(--soft)">${TYPN[q.typ]}</span>`:''}<span class="stars">${'★'.repeat(q.d)}${'☆'.repeat(3-q.d)}</span>${q.retry?'<span class="tag" style="background:var(--acc)">비슷한 문제로 재도전</span>':''}
  <div class="qt">${esc(q.t)}</div>${q.sid==='en'&&enPart(q.t)?`<div class="row" style="margin:-10px 0 16px">${spk(enPart(q.t),'문제 듣기')}${q.typ==='c'&&q.ch.every(c=>hasEn(c)&&!/[가-힣]/.test(c))?spk(q.ch.join('. '),'보기 듣기'):''}</div>`:''}
  ${!done&&s.mode!=='test'&&cc&&q.typ!=='e'?`<div class="hint">${q.h?`<div class="hb"><b>💡 힌트 1</b> ${esc(hintLine(q,cc))}</div>`:''}${q.h>=2?`<div class="hb"><b>💡 힌트 2</b> 틀린 보기 하나를 지웠어요.</div>`:''}${(q.h||0)<(q.typ==='c'?2:1)?`<button class="ghost small" id="hint">💡 힌트 보기 ${(q.h||0)+1}/${q.typ==='c'?2:1} <small>(맞히면 XP 절반)</small></button>`:''}</div>`:''}
- ${q.typ==='n'&&!done&&padOn(q)?`<div class="qb side">${body}${padBox(q)}</div>`:body+padBox(q)}${fb}
+ ${padOn(q)?`<div class="qb side"><div class="ql">${body}</div>${padBox(q)}</div>`:body+padBox(q)}${fb}
  </div></main>`};
 // ===== 연습장: 수학 문제와 서술형에서 펜으로 풀이를 써요. 채점하지 않고 이 기기의 화면에만 있어요(저장·가족 연결 없음) =====
 const PADK={pen:'dana-pad-pen',open:'dana-pad-open',fin:'dana-pad-finger'};
@@ -1980,6 +1978,12 @@ const shopAdmin=()=>{const wait=(st.buys||[]).filter(b=>!b.given),items=st.shop|
  ${wait.length?`<div class="days" style="margin-bottom:12px">${wait.map((b,i)=>`<div class="dy ok"><span>🎁 ${esc(b.n)}</span><small>${md(b.date)} · ${b.c}포인트</small>${pUnlock?`<button class="small" data-give="${st.buys.indexOf(b)}">줬어요</button>`:'<small>잠금을 풀면 지급 확인을 할 수 있어요</small>'}</div>`).join('')}</div>`:'<p class="empty">받기를 기다리는 보상이 없어요.</p>'}
  ${!pUnlock?`<button class="ghost" id="punlock">${st.pin?'잠금 번호 넣고 관리하기':'관리하기 (잠금 번호 정하기)'}</button>`:`<div class="adm">${items.map((it,i)=>`<div class="ai"><input data-in="${i}" value="${esc(it.n)}" maxlength="30" aria-label="보상 이름"><input data-ic="${i}" type="number" min="10" step="10" value="${it.c}" aria-label="포인트"><button class="ghost small" data-idel="${i}">빼기</button></div>`).join('')}
   <div class="row"><button class="small" id="iadd">보상 추가</button><button class="ghost small" id="plock">잠그기</button></div><p class="note">이름과 포인트를 고치면 바로 저장돼요. 문제 1개 정답이 1포인트, 하루 목표와 퀘스트를 다 하면 하루 약 70~80포인트예요.</p></div>`}</section>`};
+// 부모님 폰으로 연결하거나 바꿀 때 잠금 번호(상점 관리 번호)를 물어요. 3번 틀리면 취소돼요.
+const pinAsk=need=>new Promise(res=>{const d=document.createElement('div');d.className='dlg';
+ d.innerHTML=`<div><h3>부모님 잠금 번호</h3><p>부모님 폰으로 연결하려면 상점 관리에 쓰는 숫자 4자리를 넣어 주세요.</p><input id="pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:28px;width:8em;padding:8px 12px;border-radius:12px;border:2px solid #ccc;letter-spacing:.3em"><div class="row" style="margin-top:12px"><button id="p2ok">확인</button><button class="ghost" id="p2no">취소</button></div></div>`;
+ document.body.appendChild(d);const inp=d.querySelector('#pin2');try{inp.focus()}catch(e){}let tries=0;const done=v=>{d.remove();res(v)};
+ const ok=()=>{const v=inp.value.trim();if(!/^\d{4}$/.test(v))return toast('숫자 4자리를 넣어 주세요');if(v!==String(need)){tries++;inp.value='';if(tries>=3)return done(false);return toast('번호가 달라요')}done(true)};
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok()});d.addEventListener('click',ev=>{if(ev.target.id==='p2ok')ok();if(ev.target.id==='p2no'||ev.target===d)done(false)})});
 const askPin=()=>{const d=document.createElement('div');d.className='dlg';const set=!st.pin;
  d.innerHTML=`<div><h3>${set?'부모님 잠금 번호 정하기':'부모님 잠금 번호'}</h3><p>${set?'보상과 지급 확인을 지킬 숫자 4자리를 정해 주세요.':'숫자 4자리를 넣어 주세요.'}</p><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:28px;width:8em;padding:8px 12px;border-radius:12px;border:2px solid #ccc;letter-spacing:.3em"><div class="row" style="margin-top:12px"><button id="pok">확인</button><button class="ghost" id="pno">취소</button></div></div>`;
  document.body.appendChild(d);const inp=d.querySelector('#pin');inp.focus();
@@ -2147,6 +2151,8 @@ const famCreate=async(role)=>{role=role||'kid';if(!FB.pid)return toast('가족 �
  catch(e){setSync('이 기기에 저장');toast('연결을 만들지 못했어요 ('+(e.message||e).toString().slice(0,40)+')')}};
 const famJoin=async(code,role)=>{const c=parseCode(code);if(!c)return toast('코드를 다시 확인해 주세요 (DANA-로 시작해요)');setSync('연결하는 중…');
  try{const b=await sGet(c.id);const rs=await open_(b,c.k);
+  if(role==='parent'&&!rs.empty&&rs.pin&&!(await pinAsk(rs.pin))){setSync(sc?sync:'이 기기에 저장');return toast('잠금 번호가 맞지 않아 연결하지 않았어요')}
+  if(role==='parent'&&!rs.empty&&!rs.pin)setTimeout(()=>toast('상점 관리에서 잠금 번호를 정해 두면 다른 기기가 부모님 폰이 되는 걸 막을 수 있어요'),2500);
   st=rs.empty?(role==='parent'?migrate(fresh()):st):role==='parent'?migrate(rs):migrate(mergeSt(migrate(rs),st));sc={id:c.id,k:c.k,role,ru:b.u,at:Date.now()};saveSc();writeLocal();
   if(role==='kid'){st.upd=Date.now();writeLocal();await doPush()}
   setSync(role==='parent'?'☁️ 단아 기록 '+ago(sc.ru):'☁️ 가족 연결됨');view='report';famOpen=false;render();toast(role==='parent'?'연결됐어요! 이제 이 폰에서 단아 기록을 볼 수 있어요':'연결됐어요! 두 기기 기록을 합쳤어요');
@@ -2155,15 +2161,15 @@ const famJoin=async(code,role)=>{const c=parseCode(code);if(!c)return toast('코
 let famOpen=false;
 const famBox=()=>{const head='<h2 style="margin:18px 0 6px">가족 연결 <small class="note">부모님 폰에서 기록 보기</small></h2>';
  if(sc&&isParent())return `<div class="fam" style="margin-bottom:16px">${head}<p class="note">이 폰은 <b>부모님 폰</b>으로 연결돼 있어요. ${sc.ru?'단아가 공부하면 이 화면에 자동으로 반영돼요. 마지막 단아 기록: '+ago(sc.ru):'<b>아직 단아 기기가 연결되지 않았어요.</b> 연결 코드를 단아 폰에 보내서 "단아 기기로 연결"을 눌러 주세요.'}${sc.at?' · 확인 '+ago(sc.at):''}</p><div class="row"><button class="small" id="fpull">지금 새로고침</button><button class="ghost small" id="fcode">연결 코드 보기</button><button class="ghost small" id="foff">연결 끊기</button></div>${famOpen?codeBox():''}</div>`;
- if(sc)return `<div class="fam" style="margin-bottom:16px">${head}<p class="note">이 기기는 <b>단아 기기</b>로 연결돼 있어요. 공부하면 몇 초 안에 부모님 폰으로 올라가요.${sc.at?' 마지막 올림: '+ago(sc.at):''}</p><button id="fbeparent" style="width:100%;margin:4px 0 10px;background:#3b6cf6;color:#fff">아빠·엄마 폰이에요 (부모님 폰으로 바꾸기)</button><div class="row"><button class="small" id="fcode">${famOpen?'코드 닫기':'연결 코드 보기'}</button><button class="ghost small" id="fpull">지금 맞추기</button><button class="ghost small" id="foff">연결 끊기</button></div>${famOpen?codeBox():''}</div>`;
+ if(sc)return `<div class="fam" style="margin-bottom:16px">${head}<p class="note">이 기기는 <b>단아 기기</b>로 연결돼 있어요. 공부하면 몇 초 안에 부모님 폰으로 올라가요.${sc.at?' 마지막 올림: '+ago(sc.at):''}</p><button id="fbeparent" class="ghost small" style="margin:4px 0 10px">아빠·엄마 폰이에요 (부모님 폰으로 바꾸기, 잠금 번호 필요)</button><div class="row"><button class="small" id="fcode">${famOpen?'코드 닫기':'연결 코드 보기'}</button><button class="ghost small" id="fpull">지금 맞추기</button><button class="ghost small" id="foff">연결 끊기</button></div>${famOpen?codeBox():''}</div>`;
  return `<div class="fam" style="margin-bottom:16px">${head}<p class="note">단아 기기와 아빠·엄마 폰을 연결 코드 하나로 이어요. 기록은 이 기기에서 잠근 뒤 올라가서, 코드가 없으면 아무도 읽을 수 없어요.</p>
  <div class="row"><button class="small" id="fnewp">부모님 폰에서 연결 만들기</button><button class="ghost small" id="fnew">단아 기기에서 연결 만들기</button></div>
  <p class="note" style="margin-top:10px">이미 받은 코드가 있으면 붙여 넣으세요.</p><input id="fcin" placeholder="DANA-…" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid #ccc;margin:4px 0 8px">
- <div class="row"><button class="small" id="fjp">부모님 폰으로 연결</button><button class="ghost small" id="fjk">단아 기기로 연결</button></div></div>`};
+ <div class="row"><button class="small" id="fjk">단아 기기로 연결</button><button class="ghost small" id="fjp">부모님 폰으로 연결 (잠금 번호 필요)</button></div></div>`};
 const codeBox=()=>`<div style="margin-top:10px;padding:12px;border:2px dashed #bbb;border-radius:12px"><p class="note">다른 기기의 단아 공부 앱 → 부모님 탭 → 가족 연결에 붙여 넣고, 아빠·엄마 폰은 "부모님 폰으로 연결", 단아 폰·태블릿은 "단아 기기로 연결"을 눌러 주세요. 코드가 있으면 기록을 볼 수 있으니 가족끼리만 나눠 주세요.</p><code id="fctx" style="display:block;word-break:break-all;font-size:14px;user-select:all;margin:6px 0">${esc(famCode())}</code><div class="row"><button class="small" id="fcopy">복사</button><button class="small" id="fsend" style="background:#fee500;color:#191919">카톡으로 보내기</button></div></div>`;
 app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.id==='fbeparent'){sc=null;saveSc();await famCreate('parent');return}
- if(b.id==='fnew'||b.id==='fnewp')return famCreate(b.id==='fnewp'?'parent':'kid');
+ if(b.id==='fbeparent'){if(st.pin&&!(await pinAsk(st.pin)))return toast('잠금 번호가 맞지 않아요');sc=null;saveSc();await famCreate('parent');return}
+ if(b.id==='fnew'||b.id==='fnewp'){if(b.id==='fnewp'&&st.pin&&!(await pinAsk(st.pin)))return toast('잠금 번호가 맞지 않아요');return famCreate(b.id==='fnewp'?'parent':'kid')}
  if(b.id==='fjp'||b.id==='fjk'){const v=(document.getElementById('fcin')||{}).value;return famJoin(v,b.id==='fjp'?'parent':'kid')}
  if(b.id==='fcode'){famOpen=!famOpen;return render()}
  if(b.id==='fpull'){await pull(true);toast('최신 기록으로 맞췄어요');return render()}
@@ -2203,7 +2209,7 @@ addEventListener('hashchange',()=>handleJoinUrl(location.hash));
  try{A.addListener('appUrlOpen',e=>handleJoinUrl(e&&e.url));A.getLaunchUrl&&A.getLaunchUrl().then(r=>r&&r.url&&handleJoinUrl(r.url)).catch(()=>{})}catch(e){}})();
 
 // ===== 공부 알림 (안드로이드 앱에서만) =====
-const APPV='2026.12.20n';
+const APPV='2026.12.20o';
 const NK='dana-noti';
 const capN=()=>{const c=window.Capacitor;if(!c||!(c.isNativePlatform&&c.isNativePlatform()))return null;return (c.Plugins&&c.Plugins.LocalNotifications)||(c.registerPlugin&&c.registerPlugin('LocalNotifications'))||null};
 let noti=(()=>{try{return Object.assign({on:true,h:18,m:0,asked:false},JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){return{on:true,h:18,m:0,asked:false}}})();
