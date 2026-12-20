@@ -1109,13 +1109,14 @@ const famJoin=async(code,role)=>{const c=parseCode(code);if(!c)return toast('코
 let famOpen=false;
 const famBox=()=>{const head='<h2 style="margin:18px 0 6px">가족 연결 <small class="note">부모님 폰에서 기록 보기</small></h2>';
  if(sc&&isParent())return `<div class="fam" style="margin-bottom:16px">${head}<p class="note">이 폰은 <b>부모님 폰</b>으로 연결돼 있어요. ${sc.ru?'단아가 공부하면 이 화면에 자동으로 반영돼요. 마지막 단아 기록: '+ago(sc.ru):'<b>아직 단아 기기가 연결되지 않았어요.</b> 연결 코드를 단아 폰에 보내서 "단아 기기로 연결"을 눌러 주세요.'}${sc.at?' · 확인 '+ago(sc.at):''}</p><div class="row"><button class="small" id="fpull">지금 새로고침</button><button class="ghost small" id="fcode">연결 코드 보기</button><button class="ghost small" id="foff">연결 끊기</button></div>${famOpen?codeBox():''}</div>`;
- if(sc)return `<div class="fam" style="margin-bottom:16px">${head}<p class="note">이 기기는 <b>단아 기기</b>로 연결돼 있어요. 공부하면 몇 초 안에 부모님 폰으로 올라가요.${sc.at?' 마지막 올림: '+ago(sc.at):''}</p><div class="row"><button class="small" id="fcode">${famOpen?'코드 닫기':'연결 코드 보기'}</button><button class="ghost small" id="fpull">지금 맞추기</button><button class="ghost small" id="foff">연결 끊기</button></div>${famOpen?codeBox():''}</div>`;
+ if(sc)return `<div class="fam" style="margin-bottom:16px">${head}<p class="note">이 기기는 <b>단아 기기</b>로 연결돼 있어요. 공부하면 몇 초 안에 부모님 폰으로 올라가요.${sc.at?' 마지막 올림: '+ago(sc.at):''}</p><button id="fbeparent" style="width:100%;margin:4px 0 10px;background:#3b6cf6;color:#fff">아빠·엄마 폰이에요 (부모님 폰으로 바꾸기)</button><div class="row"><button class="small" id="fcode">${famOpen?'코드 닫기':'연결 코드 보기'}</button><button class="ghost small" id="fpull">지금 맞추기</button><button class="ghost small" id="foff">연결 끊기</button></div>${famOpen?codeBox():''}</div>`;
  return `<div class="fam" style="margin-bottom:16px">${head}<p class="note">단아 기기와 아빠·엄마 폰을 연결 코드 하나로 이어요. 기록은 이 기기에서 잠근 뒤 올라가서, 코드가 없으면 아무도 읽을 수 없어요.</p>
  <div class="row"><button class="small" id="fnewp">부모님 폰에서 연결 만들기</button><button class="ghost small" id="fnew">단아 기기에서 연결 만들기</button></div>
  <p class="note" style="margin-top:10px">이미 받은 코드가 있으면 붙여 넣으세요.</p><input id="fcin" placeholder="DANA-…" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid #ccc;margin:4px 0 8px">
  <div class="row"><button class="small" id="fjp">부모님 폰으로 연결</button><button class="ghost small" id="fjk">단아 기기로 연결</button></div></div>`};
 const codeBox=()=>`<div style="margin-top:10px;padding:12px;border:2px dashed #bbb;border-radius:12px"><p class="note">다른 기기의 단아 공부 앱 → 부모님 탭 → 가족 연결에 붙여 넣고, 아빠·엄마 폰은 "부모님 폰으로 연결", 단아 폰·태블릿은 "단아 기기로 연결"을 눌러 주세요. 코드가 있으면 기록을 볼 수 있으니 가족끼리만 나눠 주세요.</p><code id="fctx" style="display:block;word-break:break-all;font-size:14px;user-select:all;margin:6px 0">${esc(famCode())}</code><div class="row"><button class="small" id="fcopy">복사</button><button class="small" id="fsend" style="background:#fee500;color:#191919">카톡으로 보내기</button></div></div>`;
 app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='fbeparent'){sc=null;saveSc();await famCreate('parent');return}
  if(b.id==='fnew'||b.id==='fnewp')return famCreate(b.id==='fnewp'?'parent':'kid');
  if(b.id==='fjp'||b.id==='fjk'){const v=(document.getElementById('fcin')||{}).value;return famJoin(v,b.id==='fjp'?'parent':'kid')}
  if(b.id==='fcode'){famOpen=!famOpen;return render()}
@@ -1156,7 +1157,7 @@ addEventListener('hashchange',()=>handleJoinUrl(location.hash));
  try{A.addListener('appUrlOpen',e=>handleJoinUrl(e&&e.url));A.getLaunchUrl&&A.getLaunchUrl().then(r=>r&&r.url&&handleJoinUrl(r.url)).catch(()=>{})}catch(e){}})();
 
 // ===== 공부 알림 (안드로이드 앱에서만) =====
-const APPV='2026.12.20g';
+const APPV='2026.12.20h';
 const NK='dana-noti';
 const capN=()=>{const c=window.Capacitor;if(!c||!(c.isNativePlatform&&c.isNativePlatform()))return null;return (c.Plugins&&c.Plugins.LocalNotifications)||(c.registerPlugin&&c.registerPlugin('LocalNotifications'))||null};
 let noti=(()=>{try{return Object.assign({on:true,h:18,m:0,asked:false},JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){return{on:true,h:18,m:0,asked:false}}})();
@@ -1177,6 +1178,7 @@ const notiBox=()=>{const native=!!capN();const hh=String(noti.h).padStart(2,'0')
  <p class="note">오늘 목표를 다 채운 날은 그날 알림이 오지 않아요.${notiPerm&&notiPerm!=='granted'?' <b>지금은 알림이 꺼져 있어요. 휴대폰 설정 → 앱 → 단아 공부 → 알림을 켜 주세요.</b>':''}</p>`:`<p class="note">매일 정해진 시간 알림은 안드로이드용 단아 공부 앱(APK)에서 켤 수 있어요.</p>`}<p class="note" style="opacity:.6">버전 ${APPV}</p></div>`};
 app.addEventListener('change',async e=>{if(e.target.id==='notion'){noti.on=e.target.checked;saveNoti();await scheduleNoti(true);if(view==='report')render()}
  if(e.target.id==='notit'&&e.target.value){const[h,m]=e.target.value.split(':');noti.h=+h;noti.m=+m;saveNoti();await scheduleNoti(true);toast(`매일 ${h}:${m}에 알려 줄게요`)}});
+fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v&&v.v&&v.v!==APPV&&sessionStorage.getItem('dana-rl')!==v.v){sessionStorage.setItem('dana-rl',v.v);(navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).catch(()=>{}):Promise.resolve()).finally(()=>location.reload())}}).catch(()=>{});
 if(capN()){scheduleNoti(!noti.asked);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')scheduleNoti(false)})}
 
 render();
