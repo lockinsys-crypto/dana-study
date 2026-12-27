@@ -227,6 +227,8 @@ footer button{font-size:15px;min-height:44px;padding:6px 14px}
 .vwrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.vwrap #ytp,.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vfb{margin-top:8px}
 .pausemsg{background:#fff3bf;color:#5c3c00;border-radius:14px;padding:12px 16px;font-size:20px;margin:0 0 14px}
+.dlg.sent>div{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch}
+.dlg .dlgx{position:sticky;top:0;float:right;margin:-8px -8px 0 8px;width:44px;height:44px;border-radius:50%;padding:0;font-size:22px;background:var(--soft,#eee);color:inherit;z-index:1}
 </style>
 </head>
 <body>
@@ -1877,15 +1879,17 @@ const padPt=(c,e)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/
 const padSeg=(c,s,from)=>{const x=c.getContext&&c.getContext('2d');if(!x)return;const W=c.getBoundingClientRect().width||1,p=s.p;
  x.save();x.globalCompositeOperation=s.e?'destination-out':'source-over';x.strokeStyle='#1d2433';x.lineWidth=s.e?24:2.8;x.lineCap='round';x.lineJoin='round';x.beginPath();
  const a=p[Math.max(0,from-1)];x.moveTo(a[0]*W,a[1]*W);for(let i=Math.max(0,from);i<p.length;i++)x.lineTo(p[i][0]*W,p[i][1]*W);if(p.length===1)x.lineTo(a[0]*W+.1,a[1]*W);x.stroke();x.restore()};
-const padInit=()=>{const c=document.getElementById('pad');if(!c||!sess)return;const q=sess.qs&&sess.qs[sess.i];if(!q)return;const x=c.getContext&&c.getContext('2d');if(!x)return;
+// 연습장은 문제 풀기와 놀이터 60초 연산 챌린지에서 같이 써요
+const padQ=()=>view==='speed'&&spd&&!spd.over?spd.q:(sess&&sess.qs?sess.qs[sess.i]:null);
+const padInit=()=>{const c=document.getElementById('pad');if(!c)return;const q=padQ();if(!q)return;const x=c.getContext&&c.getContext('2d');if(!x)return;
  const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);x.setTransform(dpr,0,0,dpr,0,0);(q.pad||[]).forEach(s=>padSeg(c,s,0))};
 const padOk=e=>{if(e.pointerType==='pen'){if(lsG(PADK.pen)!=='1')lsS(PADK.pen,'1');return true}if(e.pointerType==='touch')return lsG(PADK.fin)==='1'||lsG(PADK.pen)!=='1';return true};
-document.addEventListener('pointerdown',e=>{const c=e.target&&e.target.closest&&e.target.closest('#pad');if(!c||!sess||!sess.qs||!padOk(e))return;e.preventDefault();
- const q=sess.qs[sess.i];if(!q)return;q.pad=q.pad||[];const s={e:padTool==='er'||(e.buttons&32)>0,p:[padPt(c,e)]};q.pad.push(s);padCur={id:e.pointerId,s};try{c.setPointerCapture(e.pointerId)}catch(_){}padSeg(c,s,0)},{passive:false});
+document.addEventListener('pointerdown',e=>{const c=e.target&&e.target.closest&&e.target.closest('#pad');if(!c||!padQ()||!padOk(e))return;e.preventDefault();
+ const q=padQ();if(!q)return;q.pad=q.pad||[];const s={e:padTool==='er'||(e.buttons&32)>0,p:[padPt(c,e)]};q.pad.push(s);padCur={id:e.pointerId,s};try{c.setPointerCapture(e.pointerId)}catch(_){}padSeg(c,s,0)},{passive:false});
 document.addEventListener('pointermove',e=>{if(!padCur||e.pointerId!==padCur.id)return;const c=document.getElementById('pad');if(!c)return;e.preventDefault();
  const n=padCur.s.p.length,ev=e.getCoalescedEvents?e.getCoalescedEvents():[];(ev.length?ev:[e]).forEach(v=>padCur.s.p.push(padPt(c,v)));padSeg(c,padCur.s,n)},{passive:false});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(padCur&&e.pointerId===padCur.id)padCur=null}));
-addEventListener('resize',()=>{if(view==='quiz')padInit()});
+addEventListener('resize',()=>{if(view==='quiz'||view==='speed')padInit()});
 // ===== 분수: 교과서처럼 분자는 위, 분모는 아래로 보여요. 답도 자연수 칸·분자 칸·분모 칸에 써요 =====
 const FXR=/(^|[^\d\/.])(\d+)\s*(?:과|와)\s*(\d+)\/(\d+)|(\d+)\/(\d+)/g;
 const fxStr=t=>String(t).replace(FXR,(m,pre,w,n,d,n2,d2)=>w!==undefined?`${pre}${w}<span class="fr mx"><span class="nu">${n}</span><span class="de">${d}</span></span>`:`<span class="fr"><span class="nu">${n2}</span><span class="de">${d2}</span></span>`);
@@ -1939,18 +1943,25 @@ const sesText=si=>{const d=day(),x=sesX(si),S=SES(),L=['[단아 공부 '+md(toda
  if(d.vsec)L.push('영상 약 '+Math.round(d.vsec/60)+'분 봄'+(d.vqn?' · 확인 문제 '+(d.vqok||0)+'/'+d.vqn:''));
  L.push('남은 오답 '+open().length+'개 · 총 '+st.xp+' XP · 연속 '+streak()+'일');return L.join('\n')};
 const sesShareBtn=si=>{if(sc&&isParent())return '';const t=((day().sentSi)||{})[si];return `<button class="sendbig" data-send="${si}">${t?'✔ 보냈어요 · 다시 보내기':'📩 '+(si+1)+'회차 결과 아빠한테 보내기'}</button>`};
-const doShare=si=>{if(sc&&!isParent()){const at=Date.now(),s={at,text:si===undefined?shareText():sesText(si),si:si===undefined?-1:si};st.sent=s;st.sentLog=(st.sentLog||[]).concat([s]).slice(-10);if(si!==undefined){const d=day();d.sentSi=d.sentSi||{};d.sentSi[si]=at}save();render();toast((si===undefined?'':(si+1)+'회차 결과를 ')+'아빠 폰 앱으로 보냈어요. 아빠가 앱을 열면 알림이 떠요');return}
+const doShare=si=>{if(sc&&!isParent()){const at=Date.now(),last=sentList().find(x=>x.si===(si===undefined?-1:si));if(last&&at-last.at<60000)return toast('방금 보냈어요. 아빠 폰에 한 번만 가요');s={at,text:si===undefined?shareText():sesText(si),si:si===undefined?-1:si};st.sent=s;st.sentLog=(st.sentLog||[]).concat([s]).slice(-10);if(si!==undefined){const d=day();d.sentSi=d.sentSi||{};d.sentSi[si]=at}save();render();toast((si===undefined?'':(si+1)+'회차 결과를 ')+'아빠 폰 앱으로 보냈어요. 아빠가 앱을 열면 알림이 떠요');return}
  if(sc&&isParent())return toast('이 폰은 부모님 폰이에요. 단아 기기에서 보내면 여기에 알림이 떠요');
  toast('가족 연결을 먼저 해 주세요. 아래 가족 연결에서 할 수 있어요')};
-const sentList=()=>{const l=(st.sentLog&&st.sentLog.length?st.sentLog:(st.sent&&st.sent.at?[st.sent]:[])).slice().sort((a,b)=>b.at-a.at);return l};
+// 같은 날 같은 회차는 가장 나중에 보낸 것 하나만 보여요 (여러 번 눌러도 한 건)
+const sentList=()=>{const l=(st.sentLog&&st.sentLog.length?st.sentLog:(st.sent&&st.sent.at?[st.sent]:[])).filter(s=>s&&s.at).slice().sort((a,b)=>b.at-a.at),seen=new Set();return l.filter(s=>{const k=dstr(new Date(s.at))+'|'+s.si;if(seen.has(k))return false;seen.add(k);return true})};
 const sentTitle=s=>s.si===0?'1회차 결과':s.si===1?'2회차 결과':'오늘 결과';
 const sentBox=()=>{const l=sentList().slice(0,4);if(!l.length)return '';return l.map(s=>`<div class="sentb"><b>📩 ${isParent()?'단아가 보낸 ':'아빠에게 보낸 '}${sentTitle(s)} <small>${esc(whenS(s.at))}</small></b><p>${esc(s.text||'')}</p></div>`).join('')};
-const checkSent=()=>{if(!sc||!isParent())return;let seen=0;try{seen=+localStorage.getItem(SENTK)||0}catch(e){}const nw=sentList().filter(s=>s.at>seen).reverse();if(!nw.length||document.querySelector('.dlg.sent'))return;const top=nw[nw.length-1].at;
- const d=document.createElement('div');d.className='dlg sent';d.innerHTML=`<div><h3>📩 단아가 ${nw.length>1?nw.map(sentTitle).join('와 '):sentTitle(nw[0])}를 보냈어요</h3>${nw.map(s=>`<p class="note">${esc(sentTitle(s))} · ${esc(whenS(s.at))}</p><p style="white-space:pre-line">${esc(s.text||'')}</p>`).join('')}<div class="row"><button id="sentok">확인</button></div></div>`;document.body.appendChild(d);
- d.addEventListener('click',ev=>{if(ev.target.id==='sentok'||ev.target===d){try{localStorage.setItem(SENTK,String(top))}catch(e){}d.remove()}})};
+const sentHead=nw=>{const t=[...new Set(nw.map(sentTitle))];return nw.length>3?`결과 ${nw.length}건`:t.join('와 ')};
+const closeDlg=d=>{if(!d||!d.isConnected)return;if(d._done)d._done();d.remove();try{if(history.state&&history.state.dlg)history.back()}catch(e){}};
+// 알림 창: ✕, 확인, 바깥 누르기, 뒤로 가기, Esc로 닫혀요. 길면 창 안에서 스크롤해요
+addEventListener('popstate',()=>{const d=document.querySelector('.dlg.sent');if(d){if(d._done)d._done();d.remove()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg(document.querySelector('.dlg.sent'))});
+const checkSent=()=>{if(!sc||!isParent())return;let seen=0;try{seen=+localStorage.getItem(SENTK)||0}catch(e){}const nw=sentList().filter(s=>s.at>seen).reverse();if(!nw.length||document.querySelector('.dlg.sent'))return;const top=Math.max(...nw.map(s=>s.at));
+ const d=document.createElement('div');d.className='dlg sent';d.innerHTML=`<div><button class="dlgx" id="sentx" aria-label="닫기">✕</button><h3>📩 단아가 ${sentHead(nw)}를 보냈어요</h3>${nw.map(s=>`<p class="note">${esc(sentTitle(s))} · ${esc(whenS(s.at))}</p><p style="white-space:pre-line">${esc(s.text||'')}</p>`).join('')}<div class="row"><button id="sentok">확인</button></div></div>`;d._done=()=>{try{localStorage.setItem(SENTK,String(top))}catch(e){}};document.body.appendChild(d);
+ try{history.pushState({dlg:1},'')}catch(e){}
+ d.addEventListener('click',ev=>{if(ev.target.id==='sentok'||ev.target.id==='sentx'||ev.target===d)closeDlg(d)})};
 const shareBtn='<button id="share" style="background:#fee500;color:#191919">아빠에게 보내기</button>';
 const render=()=>{if(view!=='speed')stopSpeed();app.innerHTML=view==='speed'?speedView():view==='cards'?cardsView():view==='play'?playView():view==='shop'?shop():view==='gate'?gate():view==='quiz'?quiz():view==='result'?result():view==='notes'?notes():view==='concepts'?concepts():view==='wq'?wqView():view==='recap'?recapView():view==='learn'?learn():view==='report'?report():home();
- const ti=document.getElementById('tin');if(ti&&!ti.disabled&&view==='quiz'){try{ti.focus({preventScroll:true})}catch(e){}}if(view==='quiz')padInit();app.querySelectorAll('.fx').forEach(fracify);
+ const ti=document.getElementById('tin');if(ti&&!ti.disabled&&view==='quiz'){try{ti.focus({preventScroll:true})}catch(e){}}if(view==='quiz'||view==='speed')padInit();app.querySelectorAll('.fx').forEach(fracify);
  if(view==='quiz'&&sess&&sess.pick===null&&sess._qk!==sess.i){sess._qk=sess.i;sess.qAt=Date.now()}
  // 답을 내면 결과가 화면 안에 보이게 한 번 내려 줘요
  if(view==='quiz'&&sess&&sess.pick!==null&&sess._fbAt!==sess.i){sess._fbAt=sess.i;const f=app.querySelector('.fb');if(f&&f.scrollIntoView&&f.getBoundingClientRect().bottom>(window.innerHeight||0))try{f.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}};
@@ -1976,7 +1987,7 @@ app.addEventListener('click',e=>{const a=e.target.closest('a.vid');if(a){const d
  if(b.id==='padclose'){lsS(PADK.open,'0');return render()}
  if(b.dataset.pt){padTool=b.dataset.pt;return render()}
  if(b.id==='padfin'){lsS(PADK.fin,lsG(PADK.fin)==='1'?'0':'1');return render()}
- if(b.id==='padclr'){const q=sess&&sess.qs&&sess.qs[sess.i];if(q)q.pad=[];return render()}
+ if(b.id==='padclr'){const q=padQ();if(q)q.pad=[];return render()}
  if(b.id==='tsub')return submitText();
  if(b.dataset.self!==undefined)return selfMark(b.dataset.self==='1');
  if(b.id==='share')return doShare();
@@ -2126,9 +2137,9 @@ const speedView=()=>{if(!spd)return playView();const m=SPM[spd.mode],best=(st.sp
  const left=Math.max(0,Math.ceil((spd.end-Date.now())/1000));
  return `<main class="wrap" style="--c:#f08c00"><div class="qtop"><button class="ghost" id="spquit">← 그만하기</button><span class="jua" style="font-size:22px">60초 ${m[0]} · 최고 ${best}개</span><span class="combo">${spd.ok}개 정답</span></div>
  <div class="sptm" style="--t:${left/60*100}"><b class="jua" id="sptm">${left}</b><span>초</span></div>
- <div class="qcard spq ${spd.flash}"><div class="qt" style="text-align:center;font-size:clamp(34px,7vw,56px)">${esc(spd.q.t)} = ?</div>
+ ${padOn({sid:'ma',typ:'c'})?'<div class="qb side"><div class="ql">':''}<div class="qcard spq ${spd.flash}"><div class="qt" style="text-align:center;font-size:clamp(34px,7vw,56px)">${esc(spd.q.t)} = ?</div>
  <div class="ch sp">${spd.q.ch.map((c,k)=>`<button data-sa="${k}"><span class="k">${'①②③④'[k]}</span><span>${esc(c)}</span></button>`).join('')}</div>
- ${spd.lastQ&&spd.flash==='no'?`<p class="note" style="text-align:center">앞 문제 ${esc(spd.lastQ.t)} = ${esc(spd.lastQ.ch[spd.lastQ.ans])}</p>`:''}</div></main>`};
+ ${spd.lastQ&&spd.flash==='no'?`<p class="note" style="text-align:center">앞 문제 ${esc(spd.lastQ.t)} = ${esc(spd.lastQ.ch[spd.lastQ.ans])}</p>`:''}</div>${(()=>{const pq={sid:'ma',typ:'c',t:spd.q.t+' = ?'};return padOn(pq)?'</div>'+padBox(pq)+'</div>':padBox(pq)})()}</main>`};
 
 // --- 영어 단어 카드 (헷갈린 단어는 1·3·7·14·30일 뒤 다시) ---
 const WORDS=[
@@ -2349,7 +2360,7 @@ addEventListener('hashchange',()=>handleJoinUrl(location.hash));
  try{A.addListener('appUrlOpen',e=>handleJoinUrl(e&&e.url));A.getLaunchUrl&&A.getLaunchUrl().then(r=>r&&r.url&&handleJoinUrl(r.url)).catch(()=>{})}catch(e){}})();
 
 // ===== 공부 알림 (안드로이드 앱에서만) =====
-const APPV='2026.12.22b',APPNO='1.3',APPDATE='2026-12-22 08:39';
+const APPV='2026.12.27a',APPNO='1.5',APPDATE='2026-12-27 10:00';
 const NK='dana-noti';
 const capN=()=>{const c=window.Capacitor;if(!c||!(c.isNativePlatform&&c.isNativePlatform()))return null;return (c.Plugins&&c.Plugins.LocalNotifications)||(c.registerPlugin&&c.registerPlugin('LocalNotifications'))||null};
 let noti=(()=>{try{return Object.assign({on:true,h:18,m:0,asked:false},JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){return{on:true,h:18,m:0,asked:false}}})();
