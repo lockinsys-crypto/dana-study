@@ -2293,9 +2293,9 @@ const closeDlg=d=>{if(!d||!d.isConnected)return;if(d._done)d._done();d.remove();
 addEventListener('popstate',()=>{const d=document.querySelector('.dlg.sent');if(d){if(d._done)d._done();d.remove()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg(document.querySelector('.dlg.sent'))});
 const checkSent=()=>{if(!sc||!isParent())return;let seen=0;try{seen=+localStorage.getItem(SENTK)||0}catch(e){}const nw=sentList().filter(s=>s.at>seen).reverse();if(!nw.length||document.querySelector('.dlg.sent'))return;const top=Math.max(...nw.map(s=>s.at));
- const d=document.createElement('div');d.className='dlg sent';d.innerHTML=`<div><button class="dlgx" id="sentx" aria-label="닫기">✕</button><h3>📩 단아가 ${sentHead(nw)}를 보냈어요</h3>${nw.map(s=>`<p class="note">${esc(sentTitle(s))} · ${esc(whenS(s.at))}</p><p style="white-space:pre-line">${esc(s.text||'')}</p>`).join('')}<div class="row"><button id="sentok">확인</button></div></div>`;d._done=()=>{try{localStorage.setItem(SENTK,String(top))}catch(e){}};document.body.appendChild(d);
+ const d=document.createElement('div');d.className='dlg sent';d.innerHTML=`<div><button class="dlgx" id="sentx" aria-label="닫기">✕</button><h3>📩 단아가 ${sentHead(nw)}를 보냈어요</h3>${nw.map(s=>`<p class="note">${esc(sentTitle(s))} · ${esc(whenS(s.at))}</p><p style="white-space:pre-line">${esc(s.text||'')}</p>`).join('')}<div class="row"><button id="sentok">확인</button><button class="ghost" id="sentrec">📁 기록 파일 저장</button></div></div>`;d._done=()=>{try{localStorage.setItem(SENTK,String(top))}catch(e){}};document.body.appendChild(d);
  try{history.pushState({dlg:1},'')}catch(e){}
- d.addEventListener('click',ev=>{if(ev.target.id==='sentok'||ev.target.id==='sentx'||ev.target===d)closeDlg(d)})};
+ d.addEventListener('click',ev=>{if(ev.target.id==='sentrec')return recFromSent();if(ev.target.id==='sentok'||ev.target.id==='sentx'||ev.target===d)closeDlg(d)})};
 // ===== 기록 보내기 (아빠 잠금을 푼 부모님 탭에서만) =====
 const recName=()=>'단아공부기록_'+today()+'.txt';
 const recText=()=>{const L=[],p=x=>L.push(x),u=(sid,ui)=>(SUB[sid].units[ui]||{n:'(없는 단원)'}).n,ind=t=>String(t).replace(/\n/g,'\n      ');
@@ -2327,6 +2327,9 @@ const recNative=(name,text)=>{const d=document.createElement('div');d.className=
  d.addEventListener('click',async ev=>{const id=ev.target.id;if(id==='rcno'||ev.target===d)return d.remove();
   if(id==='rccp'){try{await navigator.clipboard.writeText(text);toast('복사했어요. 구글 문서나 메모에 붙여 넣어 주세요')}catch(e){toast('복사하지 못했어요')}return}
   if(id==='rcgo'){try{location.href='googlechrome://navigate?url='+encodeURIComponent(SITE+'#rec='+await recPack(name,text))}catch(e){toast('크롬을 열지 못했어요. 글로 복사하기를 써 주세요')}}})};
+// 아빠 폰 알림 창의 '기록 파일 저장': 잠금 번호를 넣어야 만들어요
+const recFromSent=async()=>{if(!isParent())return;if(!st.pin)return toast('부모님 탭의 포인트 상점 관리에서 잠금 번호를 먼저 정해 주세요');
+ if(await pinAsk(st.pin,'기록 파일을 만들려면 상점 관리에 쓰는 숫자 4자리를 넣어 주세요.'))recSend(recName(),recText())};
 const recPack=async(name,text)=>{const u=new TextEncoder().encode(JSON.stringify({n:name,t:text}));try{return '1'+ub64(await zip(u))}catch(e){return '0'+ub64(u)}};
 const recUnpack=async s=>{let u=b64u(s.slice(1));if(s[0]==='1')u=await zip(u,true);const o=JSON.parse(new TextDecoder().decode(u));return{n:String(o.n||'').replace(/[\\/:*?"<>|]/g,'').slice(0,60)||'단아공부기록.txt',t:String(o.t||'')}};
 let recIn=null;const RECK='dana-rec';
@@ -2486,8 +2489,8 @@ const shopAdmin=()=>{const wait=(st.buys||[]).filter(b=>!b.given),items=st.shop|
   <div class="recbox"><h3>기록 보내기</h3><p class="note">과목별 진도, 레벨테스트 결과, 오답, 포인트 내역을 날짜가 적힌 파일 하나로 만들어요. 공유 창에서 구글 드라이브를 고르면 저장돼요. 잠금을 풀었을 때만 보이고, 다른 화면으로 가면 다시 잠겨요.</p><button id="recsend" style="background:var(--acc);color:#fff">📤 기록 보내기</button></div></div>
   <h3>포인트 사용 내역</h3>${ptHist()}`}</section>`};
 // 부모님 폰으로 연결하거나 바꿀 때 잠금 번호(상점 관리 번호)를 물어요. 3번 틀리면 취소돼요.
-const pinAsk=need=>new Promise(res=>{const d=document.createElement('div');d.className='dlg';
- d.innerHTML=`<div><h3>부모님 잠금 번호</h3><p>부모님 폰으로 연결하려면 상점 관리에 쓰는 숫자 4자리를 넣어 주세요.</p><input id="pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:28px;width:8em;padding:8px 12px;border-radius:12px;border:2px solid #ccc;letter-spacing:.3em"><div class="row" style="margin-top:12px"><button id="p2ok">확인</button><button class="ghost" id="p2no">취소</button></div></div>`;
+const pinAsk=(need,msg)=>new Promise(res=>{const d=document.createElement('div');d.className='dlg';
+ d.innerHTML=`<div><h3>부모님 잠금 번호</h3><p>${msg||'부모님 폰으로 연결하려면 상점 관리에 쓰는 숫자 4자리를 넣어 주세요.'}</p><input id="pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:28px;width:8em;padding:8px 12px;border-radius:12px;border:2px solid #ccc;letter-spacing:.3em"><div class="row" style="margin-top:12px"><button id="p2ok">확인</button><button class="ghost" id="p2no">취소</button></div></div>`;
  document.body.appendChild(d);const inp=d.querySelector('#pin2');try{inp.focus()}catch(e){}let tries=0;const done=v=>{d.remove();res(v)};
  const ok=()=>{const v=inp.value.trim();if(!/^\d{4}$/.test(v))return toast('숫자 4자리를 넣어 주세요');if(v!==String(need)){tries++;inp.value='';if(tries>=3)return done(false);return toast('번호가 달라요')}done(true)};
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok()});d.addEventListener('click',ev=>{if(ev.target.id==='p2ok')ok();if(ev.target.id==='p2no'||ev.target===d)done(false)})});
@@ -2760,7 +2763,7 @@ addEventListener('hashchange',()=>/^#rec=/.test(location.hash)?handleRec():handl
  try{A.addListener('appUrlOpen',e=>handleJoinUrl(e&&e.url));A.getLaunchUrl&&A.getLaunchUrl().then(r=>r&&r.url&&handleJoinUrl(r.url)).catch(()=>{})}catch(e){}})();
 
 // ===== 공부 알림 (안드로이드 앱에서만) =====
-const APPV='2026.12.31a',APPNO='1.6',APPDATE='2026-12-31';
+const APPV='2026.12.31b',APPNO='1.7',APPDATE='2026-12-31';
 const NK='dana-noti';
 const capN=()=>{const c=window.Capacitor;if(!c||!(c.isNativePlatform&&c.isNativePlatform()))return null;return (c.Plugins&&c.Plugins.LocalNotifications)||(c.registerPlugin&&c.registerPlugin('LocalNotifications'))||null};
 let noti=(()=>{try{return Object.assign({on:true,h:18,m:0,asked:false},JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){return{on:true,h:18,m:0,asked:false}}})();
