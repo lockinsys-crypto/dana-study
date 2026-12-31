@@ -226,6 +226,14 @@ footer button{font-size:15px;min-height:44px;padding:6px 14px}
 .vdlg .vbox{background:var(--card);border-radius:18px;padding:12px;width:min(960px,96vw)}.vhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .vwrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.vwrap #ytp,.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vfb{margin-top:8px}
+/* 영상 창: 화면 너비(가로로 들면 높이)에 꽉 차게. .dlg div의 420px 제한이 플레이어까지 줄이던 것을 풀어요 */
+.vdlg{padding:8px}.vdlg div{max-width:none;padding:0;background:none;border-radius:0}
+.vdlg .vbox{background:var(--card);border-radius:18px;padding:10px;width:min(100%,calc((100vh - 150px)*16/9));width:min(100%,calc((100dvh - 150px)*16/9));max-height:100%;overflow:auto}.vdlg .vhead{flex:none}.vdlg .vhead b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vdlg .vbtn{display:flex;gap:8px;flex:none}.vdlg .vwrap{background:#000;border-radius:12px}.vdlg .note{margin:8px 0 0}
+.vdlg.full{padding:0;background:#000;overflow:hidden}.vdlg.full .vbox{position:fixed;inset:0;width:auto;height:auto;max-height:none;border-radius:0;padding:0;background:#000;display:flex;flex-direction:column}.vdlg.full .vhead{color:#fff;margin:0;padding:4px 10px}.vdlg.full .vhead button{color:#fff;background:#333;border-color:#555}.vdlg.full .vwrap{flex:1;aspect-ratio:auto;border-radius:0}.vdlg.full .note{display:none}
+@media (orientation:portrait){.vdlg.full .vbox{inset:auto;top:50%;left:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+.kw{margin:10px 0;border:2px dashed var(--line);border-radius:14px;padding:10px 14px}.kw dl{margin:4px 0 0;display:grid;gap:4px}.kw dl>div{line-height:1.45}.kw dt{display:inline;font-weight:800}.kw dd{display:inline;margin:0 0 0 8px}
+.ptday{margin-top:8px;max-width:320px}.phist{margin-top:12px}.phist summary{cursor:pointer;font-weight:700;padding:8px 0}.dy .minus{color:var(--no);font-weight:800}
+.recbox{border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:14px 0}.recpre{white-space:pre-wrap;max-height:50vh;overflow:auto;border:2px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
 .pausemsg{background:#fff3bf;color:#5c3c00;border-radius:14px;padding:12px 16px;font-size:20px;margin:0 0 14px}
 .dlg.sent>div{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch}
 .dlg .dlgx{position:sticky;top:0;float:right;margin:-8px -8px 0 8px;width:44px;height:44px;border-radius:50%;padding:0;font-size:22px;background:var(--soft,#eee);color:inherit;z-index:1}
@@ -1467,7 +1475,7 @@ const today=()=>dstr(new Date());
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 const md=s=>{const p=s.split('-');return +p[1]+'월 '+(+p[2])+'일'};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({goal:15,fav:null,done:{},day:null,xp:0,badges:{},res:{},mastered:{},notes:[],seen:{},fixed:0,days:[],upd:0,pt:0,freeze:0,frozen:[],shop:[{n:'간식 하나',c:80},{n:'게임·영상 30분',c:120},{n:'주말 메뉴 고르기',c:200}],buys:[],words:{},speed:{best:{},plays:0},ua:{},pin:'',bv:3,start:{}});
+const fresh=()=>({goal:15,fav:null,done:{},day:null,xp:0,badges:{},res:{},mastered:{},notes:[],seen:{},fixed:0,days:[],upd:0,pt:0,freeze:0,frozen:[],shop:[{n:'간식 하나',c:80},{n:'게임·영상 30분',c:120},{n:'주말 메뉴 고르기',c:200}],buys:[],words:{},speed:{best:{},plays:0},ua:{},pin:'',bv:3,start:{},vw:{},ph:{}});
 // ===== 예전 기록 옮기기: 2026년 12월 단원 개편(2022 개정 교과서 순서) 전 기록의 단원 번호를 새 번호로 =====
 const MAPD={ma:{0:[0],1:[1],2:[3,4],3:[5],4:[7,9],5:[8,10],6:[6,11],7:[12],8:[14],9:[15],10:[17],11:[18]},
  ko:{0:[5],1:[19],2:[8],3:[3],4:[16],5:[10,6]},
@@ -1500,11 +1508,19 @@ const SOFF=3,soK=k=>String(k).replace(/^(v1-)?so-(\d+)/,(m,p,d)=>(p||'')+'so-'+(
 const shiftSo=s=>{(s.notes||[]).forEach(n=>{if(n&&n.sid==='so'){n.ui=+n.ui+SOFF;n.id=soK(n.id)}});
  for(const key of ['done','mastered','ua','seen'])if(s[key]){const nw={};for(const k in s[key])nw[soK(k)]=s[key][k];s[key]=nw}
  if(s.res&&s.res.so&&Array.isArray(s.res.so.units))s.res.so.units=[null,null,null].concat(s.res.so.units);return s};
-const migrate=s=>{s=s&&typeof s==='object'?s:{};const old=!(s.bv>=2),v2=s.bv===2;s=Object.assign(fresh(),s);s.done=s.done||{};s.mastered=s.mastered||{};s.res=s.res||{};s.seen=s.seen||{};delete s.wrong;
+// 포인트: 모은 합계(ptE)와 쓴 합계(ptS)를 따로 세어, 두 기기 기록을 합쳐도 쓴 포인트가 되살아나지 않게 해요
+const PTDAY=30;
+const ptInit=s=>{s.vw=s.vw||{};s.ph=s.ph||{};s.buys=Array.isArray(s.buys)?s.buys:[];
+ if(s.ptE===undefined){s.ptS=s.buys.reduce((t,b)=>t+(+b.c||0),0);s.ptE=(s.pt||0)+s.ptS}
+ // 이 버전으로 바뀐 날: 그날 이미 받은 포인트를 어림해서 하루 한도에 넣어요
+ const d=s.day;if(d&&d.pe===undefined)d.pe=Math.min(PTDAY,(d.ok||0)+(d.qs||[]).filter(k=>(d.qd||{})[k]).length*10+(d.done?20:0))};
+const tRec=(sid,r)=>({sid,date:r.date,at:r.at||0,p:r.p,lv:r.lv,units:r.units,ok:r.ok,n:r.n});
+const migrate=s=>{s=s&&typeof s==='object'?s:{};const old=!(s.bv>=2),v2=s.bv===2;s=Object.assign(fresh(),s);ptInit(s);s.done=s.done||{};s.mastered=s.mastered||{};s.res=s.res||{};s.seen=s.seen||{};delete s.wrong;
  if(old)s=remap(s);else if(v2)s=shiftSo(s);s.bv=3;s.start=s.start&&typeof s.start==='object'?s.start:{};
  s.notes=(Array.isArray(s.notes)?s.notes:[]).filter(n=>n&&SUB[n.sid]&&SUB[n.sid].units[n.ui]);
  for(const sid in s.res){const r=s.res[sid];if(!r||!SUB[sid]||!Array.isArray(r.units))delete s.res[sid]}
- s.notes.forEach(n=>{if(n.stage===undefined){n.stage=0;n.streak=0;n.due=n.fixed?null:today()}});return s};
+ s.notes.forEach(n=>{if(n.stage===undefined){n.stage=0;n.streak=0;n.due=n.fixed?null:today()}});
+ if(!Array.isArray(s.tlog))s.tlog=Object.keys(s.res).map(sid=>tRec(sid,s.res[sid]));return s};
 let st=fresh();
 const SEED={"xp": 1170, "badges": {"first": "2026-12-19", "subj": "2026-12-19", "practice": "2026-12-19", "combo5": "2026-12-19", "all": "2026-12-19"}, "res": {"en": {"p": 68, "lv": 2, "units": [[2, 2], [1, 2], [1, 2], [1, 2], [1, 2], [2, 2]], "date": "2026-12-19", "ok": 8, "n": 12}, "ko": {"p": 81, "lv": 3, "units": [[0, 2], [2, 2], [1, 2], [2, 2], [2, 2], [2, 2]], "date": "2026-12-19", "ok": 9, "n": 12}, "ma": {"p": 55, "lv": 1, "units": [[2, 2], [2, 2], [1, 2], [1, 2], [1, 2], [0, 2], [1, 2]], "date": "2026-12-19", "ok": 8, "n": 14}, "so": {"p": 57, "lv": 1, "units": [[0, 2], [2, 2], [2, 2], [2, 2], [0, 2], [1, 2]], "date": "2026-12-19", "ok": 7, "n": 12}, "sc": {"p": 95, "lv": 4, "units": [[2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [1, 2]], "date": "2026-12-19", "ok": 11, "n": 12}}, "mastered": {}, "notes": [{"id": "en-2-0", "sid": "en", "ui": 2, "d": 1, "t": "An elephant is ___ than a dog.", "ch": ["bigger", "big", "biggest", "more big"], "ans": 0, "pick": -1, "ex": "둘을 비교할 땐 bigger than", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "en-1-0", "sid": "en", "ui": 1, "d": 1, "t": "I ___ to the park yesterday.", "ch": ["went", "go", "goes", "going"], "ans": 0, "pick": -1, "ex": "yesterday(어제)니까 과거형 went", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "en-4-1", "sid": "en", "ui": 4, "d": 2, "t": "\"How often do you exercise?\"에 알맞은 대답은?", "ch": ["Twice a week.", "At 7 o'clock.", "In the gym.", "With my dad."], "ans": 0, "pick": -1, "ex": "How often은 얼마나 자주를 물어요.", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "en-3-2", "sid": "en", "ui": 3, "d": 3, "t": "\"Turn left at the corner. It's on your right.\"의 뜻은?", "ch": ["모퉁이에서 왼쪽으로 돌면 오른쪽에 있어요.", "모퉁이에서 오른쪽으로 돌면 왼쪽에 있어요.", "모퉁이에서 곧장 가면 앞에 있어요.", "모퉁이 뒤에 있어요."], "ans": 0, "pick": -1, "ex": "turn left 왼쪽으로 돌다, on your right 오른쪽에", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "ko-2-1", "sid": "ko", "ui": 2, "d": 2, "t": "맞춤법이 바른 것은?", "ch": ["어떻게 해야 돼?", "어떡게 해야 돼?", "어떻게 해야 되?", "어떻해 해야 돼?"], "ans": 0, "pick": -1, "ex": "\"되어\"를 줄이면 \"돼\"예요. \"어떻게\"가 바른 말이에요.", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "ko-0-2", "sid": "ko", "ui": 0, "d": 3, "t": "의인법이 쓰인 문장은?", "ch": ["바람이 나뭇잎에게 살며시 속삭였다.", "하늘이 바다처럼 파랗다.", "우리 집 강아지는 솜뭉치다.", "배가 고파서 쓰러질 것 같다."], "ans": 0, "pick": -1, "ex": "바람이 사람처럼 \"속삭인다\"고 했으니 의인법이에요.", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "ma-5-0", "sid": "ma", "ui": 5, "d": 1, "t": "직육면체의 꼭짓점은 몇 개일까요?", "ch": ["8개", "6개", "12개", "4개"], "ans": 0, "pick": -1, "ex": "면 6개, 모서리 12개, 꼭짓점 8개예요.", "date": "2026-12-19", "n": 1, "fixed": "2026-12-19"}, {"id": "ma-2-1", "sid": "ma", "ui": 2, "d": 2, "t": "1/2 + 1/3 = ?", "ch": ["5/6", "2/5", "2/6", "1/6"], "ans": 0, "pick": -1, "ex": "통분하면 3/6 + 2/6 = 5/6", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "ma-3-1", "sid": "ma", "ui": 3, "d": 2, "t": "윗변 4cm, 아랫변 6cm, 높이 5cm인 사다리꼴의 넓이는?", "ch": ["25cm²", "50cm²", "120cm²", "15cm²"], "ans": 0, "pick": -1, "ex": "(윗변+아랫변) × 높이 ÷ 2 = 10×5÷2 = 25", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "ma-5-1", "sid": "ma", "ui": 5, "d": 2, "t": "정사각형의 대칭축은 몇 개일까요?", "ch": ["4개", "2개", "1개", "8개"], "ans": 0, "pick": -1, "ex": "가로, 세로, 대각선 2개로 모두 4개예요.", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "ma-4-2", "sid": "ma", "ui": 4, "d": 3, "t": "가로 2.5m, 세로 1.2m인 직사각형의 넓이는?", "ch": ["3m²", "30m²", "0.3m²", "3.7m²"], "ans": 0, "pick": -1, "ex": "2.5 × 1.2 = 3.00 = 3", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "ma-6-2", "sid": "ma", "ui": 6, "d": 3, "t": "시험 점수가 80, 90, 75점이에요. 네 번 평균이 85점이 되려면 네 번째에 몇 점을 받아야 할까요?", "ch": ["95점", "85점", "90점", "100점"], "ans": 0, "pick": -1, "ex": "85×4=340, 340−(80+90+75)=95", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "so-4-1", "sid": "so", "ui": 4, "d": 2, "t": "고려 시대의 문화유산은?", "ch": ["팔만대장경", "첨성대", "석굴암", "수원 화성"], "ans": 0, "pick": -1, "ex": "첨성대·석굴암은 신라, 수원 화성은 조선이에요.", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "so-0-1", "sid": "so", "ui": 0, "d": 2, "t": "한 나라의 영역을 이루는 세 가지는?", "ch": ["영토, 영해, 영공", "영토, 육지, 바다", "산, 강, 바다", "영해, 하늘, 땅속"], "ans": 0, "pick": -1, "ex": "땅(영토), 바다(영해), 하늘(영공)이에요.", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "so-5-1", "sid": "so", "ui": 5, "d": 2, "t": "수원 화성을 쌓은 왕은?", "ch": ["정조", "세종", "태조", "영조"], "ans": 0, "pick": -1, "ex": "정조가 정약용 등과 함께 수원 화성을 쌓았어요.", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "so-0-2", "sid": "so", "ui": 0, "d": 3, "t": "우리나라 영해는 대부분 기준선에서 몇 해리까지일까요?", "ch": ["12해리", "200해리", "3해리", "50해리"], "ans": 0, "pick": -1, "ex": "대부분 12해리예요. (대한 해협은 3해리)", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "so-4-2", "sid": "so", "ui": 4, "d": 3, "t": "왕과 나라, 업적이 바르게 연결된 것은?", "ch": ["광개토 대왕 – 고구려 – 영토를 크게 넓힘", "세종 대왕 – 신라 – 삼국 통일", "근초고왕 – 고려 – 한글 창제", "왕건 – 백제 – 팔만대장경"], "ans": 0, "pick": -1, "ex": "광개토 대왕은 고구려의 땅을 크게 넓혔어요.", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "sc-5-0", "sid": "sc", "ui": 5, "d": 1, "t": "같은 거리를 달릴 때 가장 빠른 사람은?", "ch": ["가장 짧은 시간에 도착한 사람", "가장 늦게 도착한 사람", "가장 키가 큰 사람", "가장 먼저 출발한 사람"], "ans": 0, "pick": -1, "ex": "같은 거리면 걸린 시간이 짧을수록 빨라요.", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "g-ma-5-정육각형의 대칭축은 몇 개일까요?", "sid": "ma", "ui": 5, "d": 2, "t": "정육각형의 대칭축은 몇 개일까요?", "ch": ["6개", "4개", "1개", "2개"], "ans": 0, "pick": 1, "ex": "정육각형은(는) 대칭축이 6개예요.", "date": "2026-12-19", "n": 1, "fixed": null}, {"id": "g-ma-5-가로 9cm, 세로 2cm, 높이 5cm인 직육면체의 모든 모서리 길이의 합은?", "sid": "ma", "ui": 5, "d": 3, "t": "가로 9cm, 세로 2cm, 높이 5cm인 직육면체의 모든 모서리 길이의 합은?", "ch": ["90cm", "48cm", "32cm", "64cm"], "ans": 3, "pick": 0, "ex": "같은 길이 모서리가 4개씩: (9+2+5) × 4 = 64", "date": "2026-12-19", "n": 1, "fixed": null}], "seen": {}, "fixed": 3, "days": ["2026-12-19"], "upd": 1797670629868};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');st=migrate(r||SEED);if(!r)localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
@@ -1530,11 +1546,11 @@ const markDay=()=>{const t=today();if(!st.days.includes(t)){st.days.push(t);st.d
  const n=streak();if(n>=3)award('streak3');if(n>=7)award('streak7')};
 const open=()=>st.notes.filter(n=>!n.fixed);
 // 일간 목표: 문제 N개, 오늘 복습 다 하기, 영상·개념 1번 보기
-const day=()=>{if(!st.day||st.day.date!==today()){st.day={date:today(),n:0,ok:0,watch:0,done:false,dueStart:null,q:{}};applyFreeze()}st.day.q=st.day.q||{};if(st.day.dueStart===null)st.day.dueStart=dueList().length;return st.day};
+const day=()=>{if(!st.day||st.day.date!==today()){st.day={date:today(),n:0,ok:0,watch:0,done:false,dueStart:null,q:{},pe:0};applyFreeze()}st.day.q=st.day.q||{};if(st.day.dueStart===null)st.day.dueStart=dueList().length;return st.day};
 const goals=()=>{const d=day(),due=dueList().length,S=SES();return[
  {t:`1회차(새 문제)·2회차(복습) 끝내기`,v:sesCnt(),m:2},
  (()=>{const g=rvGoal();return {t:g?`오늘 복습 ${g}개 끝내기`:'오늘 복습 (오늘은 없어요)',v:g?rvDone():1,m:g||1}})()]};
-const checkGoal=()=>{const d=day();if(!d.done&&goals().every(g=>g.v>=g.m)){d.done=true;addXp(50);st.pt=(st.pt||0)+20;setTimeout(()=>{toast('오늘의 목표 달성! +50 XP, +20 포인트');confetti()},700)}};
+const checkGoal=()=>{const d=day();if(!d.done&&goals().every(g=>g.v>=g.m)){d.done=true;addXp(50);const g=addPt(20,'g');setTimeout(()=>{toast('오늘의 목표 달성! +50 XP, '+ptTxt(g));confetti()},700)}};
 const dueList=()=>(st.notes||[]).filter(n=>nLive(n)).filter(n=>(n.due||today())<=today()).sort((a,b)=>(a.due||'').localeCompare(b.due||''));
 const yt=id=>'https://www.youtube.com/watch?v='+id;
 // 개념 카드 HTML (full=true면 다른 방법까지)
@@ -1624,7 +1640,7 @@ const selfMark=ok=>{if(!sess||sess.pick!==null||sess.essay==null)return;const q=
 const resolve=(q,ok,r)=>{r.ok=ok;tick();const fast=!!(q.typ==='c'&&sess&&sess.qAt&&Date.now()-sess.qAt<FASTMS);r.fast=fast;if(fast&&!ok){const d4=day();d4.fast=(d4.fast||0)+1}if(sess&&sess.mode!=='test'&&SUB[q.sid]){const d5=day();d5.sn=d5.sn||{};d5.sn[q.sid]=(d5.sn[q.sid]||0)+1}if(sess){if(!ok)sess.wrun=(sess.wrun||0)+1;else sess.wrun=0}{const d1=day();if(d1.cur!=null&&sess&&sess.mode!=='test'){const x1=sesX(d1.cur);x1.n=(x1.n||0)+1;if(ok)x1.ok=(x1.ok||0)+1}}if(ok&&q.note&&sess&&sess.label==='오늘 복습'){const d0=day();d0.rvok=d0.rvok||{};d0.rvok[q.note]=1}sess.pick=q.typ==='c'?r.pick:-1;sess.r=r;
  sess.log.push({ui:q.ui,d:q.d,ok,step:q.step,retry:!!q.retry});markDay();day().n++;if(ok)day().ok++;if(!q.gen)st.seen[q.id]=(st.seen[q.id]||0)+1;sess.cr=null;
  {const k=q.sid+'-'+q.ui;st.ua=st.ua||{};st.ua[k]=((st.ua[k]||'')+(ok?'1':'0')).slice(-10)}
- if(ok){const dq=day().q;addPt(ptMul(q.sid));dq.combo=Math.max(dq.combo||0,sess.combo+1);if(q.d===3)dq.hard=(dq.hard||0)+1;if(!q.h)dq.nohint=(dq.nohint||0)+1;if(q.sid==='en')dq.en=(dq.en||0)+1}
+ if(ok){const dq=day().q;addPt(ptMul(q.sid),'a');dq.combo=Math.max(dq.combo||0,sess.combo+1);if(q.d===3)dq.hard=(dq.hard||0)+1;if(!q.h)dq.nohint=(dq.nohint||0)+1;if(q.sid==='en')dq.en=(dq.en||0)+1}
  if(ok){sess.ok++;sess.combo++;let g=10*q.d+(sess.combo>=3?5:0);if(q.h)g=Math.ceil(g/2);addXp(g);sess.gain=g;award('first');if(sess.combo>=5)award('combo5');
   if(sess.mode!=='test')sess.cr=credit(q)}
  else{sess.combo=0;sess.gain=0;
@@ -1648,11 +1664,11 @@ const finish=()=>{const s=sess;
   // 단원 점수: ★★→★★★ 모두 맞힘 3, ★★만 2, ★★ 틀리고 ★ 맞힘 1, 모두 틀림 0
   units.forEach((u0,ui)=>{const a=s.log.filter(l=>l.ui===ui);const f=a.find(l=>l.step===1),g=a.find(l=>l.step===2);units[ui][0]=f&&f.ok?(g&&g.ok?3:2):(g&&g.ok?1:0)});
   const p=Math.round(units.reduce((t,u)=>t+u[0],0)/(units.length*3)*100);
-  st.res[s.sid]={p,lv:lvOf(p),units,date:today(),ok:s.ok,n:s.qs.length};
+  st.res[s.sid]={p,lv:lvOf(p),units,date:today(),at:Date.now(),ok:s.ok,n:s.qs.length};st.tlog=(st.tlog||[]).concat([tRec(s.sid,st.res[s.sid])]).slice(-200);
   units.forEach((u,ui)=>{if(u[0]<3)delete st.mastered[s.sid+'-'+ui]});
   addXp(30);award('subj');if(s.ok===s.qs.length)award('perfect');if(BANK.every(b=>st.res[b.id]))award('all')}
  else if(s.mode==='lesson'){const first=s.log.filter(l=>!l.retry),k=s.sid+'-'+s.ui;s.need=Math.max(1,Math.ceil(first.length*.75));s.pass=first.filter(l=>l.ok).length>=s.need;day().did=day().did||{};day().did[s.course||s.sid]=true;
-  if(s.pass){st.done[k]=today();st.mastered[k]=today();addXp(40);{const g=Math.round(10*ptMul(s.sid));addPt(g);toast('단원 완료! +40 XP'+(g?', +'+g+' 포인트':'')+(g<10?' (오늘 '+SUB[s.sid].name+'을 하루 공부량의 2배 넘게 풀어서 포인트가 줄었어요)':''))}}else if(first.filter(l=>l.ok).length>=first.length*.6)addXp(10)}
+  if(s.pass){st.done[k]=today();st.mastered[k]=today();addXp(40);{const g=Math.round(10*ptMul(s.sid)),got=addPt(g,'u');toast('단원 완료! +40 XP'+(g?', '+ptTxt(got):'')+(g<10&&got===g?' (오늘 '+SUB[s.sid].name+'을 하루 공부량의 2배 넘게 풀어서 포인트가 줄었어요)':''))}}else if(first.filter(l=>l.ok).length>=first.length*.6)addXp(10)}
  else{award('practice');if(s.log.filter(l=>l.ok).length>=s.log.length*.6)addXp(10);day().did=day().did||{};if(s.label==='오늘 복습'&&!rvList().length)day().did.review=true;if(s.cq&&s.log.some(l=>l.ok))day().did.cc=true;if(s.course==='rp')day().did.rp=true;if(s.vq){const d3=day(),orig=s.qs.filter(q=>!q.retry).length,okn=s.log.filter(l=>l.ok).length;d3.vqn=(d3.vqn||0)+orig;d3.vqok=(d3.vqok||0)+Math.min(orig,s.log.filter(l=>l.ok&&!l.retry).length);if(okn>=orig){d3.vok=(d3.vok||0)+1;d3.did.cc=true;toast('영상 확인 통과!')}}if(s.mode==='practice'&&s.log.slice(0,3).every(l=>l.ok))st.mastered[s.sid+'-'+s.ui]=today()}
  if(s.mode!=='test'){tick();sesCheck();checkGoal()}save();view='result';render();scrollTo(0,0);if(s.ok>=s.qs.length*.8)confetti()};
 
@@ -1705,7 +1721,13 @@ const PTMUL=[1,1,.5,.25];
 const qDay=sid=>{const d=day();d.qd=d.qd||{};if(!d.qd[sid]){let n=0;try{const x=plan().find(x=>x.si===0&&x.sid===sid);if(x)n=slots(x.sid,x.ui,x.b).length}catch(e){}d.qd[sid]=Math.max(8,n||10)}return d.qd[sid]};
 const dayK=(sid,o=1)=>Math.floor(Math.max(0,(((day().sn||{})[sid])||0)-o)/qDay(sid));
 const ptMul=(sid,o=1)=>{const k=dayK(sid,o);return k<PTMUL.length?PTMUL[k]:0};
-const addPt=n=>{const d=day(),t=(d.ptr||0)+n,w=Math.floor(t+1e-9);d.ptr=t-w;st.pt=(st.pt||0)+w};
+// 모든 포인트는 addPt로만 줘요. 하루에 PTDAY(30)점까지만 쌓이고, 실제로 준 점수를 돌려줘요
+const PTWHY={a:'문제 정답',q:'퀘스트',x:'퀘스트 3개 모두',g:'오늘의 목표',u:'단원 끝내기',r:'기록 갱신'};
+const addPt=(n,why)=>{const d=day(),t=(d.ptr||0)+n,w=Math.floor(t+1e-9);d.ptr=t-w;if(!w)return 0;const g=Math.min(w,Math.max(0,PTDAY-(d.pe||0)));
+ d.pe=(d.pe||0)+g;st.pt=(st.pt||0)+g;st.ptE=(st.ptE||0)+g;const h=st.ph=st.ph||{},x=h[d.date]=h[d.date]||{};if(g)x[why]=(x[why]||0)+g;if(w>g)x.cut=(x.cut||0)+w-g;
+ const ks=Object.keys(h).sort();while(ks.length>200)delete h[ks.shift()];return g};
+const ptFull=()=>(day().pe||0)>=PTDAY;
+const ptTxt=g=>g?`+${g} 포인트${ptFull()?` (오늘 ${PTDAY}포인트를 다 모았어요)`:''}`:`포인트는 오늘 ${PTDAY}점을 다 모았어요`;
 // 아빠 폰에서 날짜·과목별로 오답을 '다시 풀기 세트'로 옮기거나(set) 지우거나(del) 되돌려요(off)
 const nrule=n=>{const R=st.nrule||{},r=R[n.date+'|'+n.sid]||R[n.date+'|all'];return r&&r.m!=='off'?r.m:''};
 const nHid=n=>nrule(n)==='del';
@@ -1795,6 +1817,315 @@ const noteAns=n=>{const t=n.typ||'c';let h='';
  else if(t==='e'){h=`<div class="ans">${n.mine?`<div class="mine2">내 답: ${esc(n.mine)}</div>`:''}<div class="right">모범 답안: ${esc(n.model||'')}</div></div>${n.pts&&n.pts.length?`<ul class="pts">${n.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}`}
  else h=`<div class="ans">${n.mine?`<div class="mine">내 답 ${esc(n.mine)}${n.unit&&!String(n.mine).endsWith(n.unit)?esc(n.unit):''}</div>`:''}<div class="right">정답 ${esc(n.right||'')}</div></div>`;
  return h+(n.wy?`<p class="wy"><b>왜 틀렸을까?</b> ${esc(n.wy)}</p>`:'')+(n.ex?`<p class="ex"><b>바른 풀이</b> ${esc(n.ex)}</p>`:'')};
+// 국어 오답: 문제·보기·답·풀이에 나온 어려운 낱말을 찾아 뜻을 보여 줘요. 줄마다 낱말|찾는 모양|뜻, ~는 쉬운 말(다른 낱말이 없을 때만)
+const KWT=`생략||전체에서 일부를 줄이거나 빼는 것
+짐작||사정이나 형편을 보고 어림잡아 헤아리는 것
+속마음||겉으로 드러내지 않은 진짜 마음
+속뜻||겉으로 드러나지 않은 말 속의 진짜 뜻
+적극적||스스로 나서서 열심히 하는 것
+배려||다른 사람을 생각해서 도와주거나 마음을 써 주는 것
+공감||다른 사람의 마음을 나도 똑같이 느끼는 것
+말투||말을 하는 버릇이나 느낌
+더부룩하다|더부룩|소화가 잘 안되어 배 속이 답답하다
+입양||동물이나 아이를 새 가족으로 데려와 함께 사는 것
+망설이다|망설|이리저리 생각만 하고 얼른 정하지 못하다
+허전하다|허전|무엇을 잃은 것처럼 마음이 텅 빈 느낌이 들다
+기행문||여행하면서 보고, 듣고, 느낀 것을 쓴 글
+여정||여행하며 다닌 곳이나 다닌 차례
+견문||보고 들은 것
+감상||작품이나 풍경을 보고 느낀 점. 기행문에서는 여행하며 느낀 생각
+요소||무엇을 이루는 데 꼭 필요한 부분
+시간 표현||'어제, 지금, 내일'이나 '갔다, 간다, 갈 것이다'처럼 때를 나타내는 말
+높임 표현||'께서, 드리다, 계시다'처럼 웃어른을 공경해서 쓰는 말
+높임말||웃어른을 공경해서 쓰는 말
+호응||한 문장 안에서 앞의 말과 뒤의 말이 서로 어울리는 것
+해설사||박물관이나 유적지에서 알기 쉽게 설명해 주는 사람
+섬세하다|섬세|아주 작은 부분까지 꼼꼼하고 정교하다
+첨성대||신라 시대에 별을 살피던 곳으로 알려진, 돌로 쌓은 탑
+조상||우리보다 먼저 산 옛 어른들
+지혜롭다|지혜|옳고 그름을 잘 알고 슬기롭다
+대장장이||쇠를 달구고 두드려 호미나 낫 같은 도구를 만드는 사람
+대장간||쇠를 달구고 두드려 도구를 만드는 곳
+달구다|달군|쇠나 돌을 불에 대어 뜨겁게 하다
+~솜씨||손으로 무엇을 만들거나 일을 하는 재주
+연장|연장을|일을 할 때 쓰는 도구
+갯벌||바닷물이 빠지면 드러나는 넓은 진흙 땅
+매체||신문, 인터넷, 영상처럼 정보나 생각을 전해 주는 것
+핵심||가장 중심이 되고 중요한 부분
+빽빽하다|빽빽|빈틈이 없을 만큼 가득 차 있다
+슬라이드||발표할 때 화면에 한 장씩 띄워 보여 주는 자료
+꺾은선그래프||점을 찍고 선으로 이어서 변하는 모습을 보여 주는 그래프
+막대그래프||수나 양을 막대의 길이로 나타낸 그래프
+원그래프||전체를 동그라미로 보고 부분의 크기를 나눠 나타낸 그래프
+검색어||정보를 찾으려고 검색창에 넣는 낱말
+누리집||인터넷 홈페이지를 우리말로 바꾼 말
+분리배출||쓰레기를 종이, 플라스틱, 병처럼 종류별로 나누어 버리는 것
+재활용||다 쓴 물건을 고치거나 바꾸어 다시 쓰는 것
+오염||공기나 물, 땅이 더러워지는 것
+자원||석유, 나무, 물처럼 생활에 쓰이는 재료
+낭비||돈이나 물건을 아끼지 않고 함부로 쓰는 것
+반려동물||가족처럼 함께 사는 동물
+설문||여러 사람에게 같은 질문을 해서 생각을 알아보는 것
+구성||여러 부분을 모아 하나로 짜는 것
+대처||어떤 일이 생겼을 때 알맞게 움직이는 것
+순환||한 바퀴 돌아 처음 자리로 오는 일이 되풀이되는 것
+중심 문장||글이나 문단에서 가장 중요한 내용을 담은 문장
+정의|정의(?!감)(?!롭)|낱말이나 대상의 뜻을 분명하게 밝히는 것
+예시||알기 쉽게 예를 들어 보이는 것
+비교||둘 이상을 견주어 보는 것. 설명 방법에서는 비슷한 점을 견주는 것
+대조||둘 이상을 견주어 다른 점을 밝히는 것
+분류||기준을 정해 같은 종류끼리 나누는 것
+분석||하나를 이루는 여러 부분으로 나누어 살펴보는 것
+요약||중요한 내용만 골라 짧게 간추리는 것
+간추리다|간추|글에서 중요한 것만 뽑아 짧게 정리하다
+인용||남의 말이나 글을 내 말이나 글에 가져와 쓰는 것
+비유||어떤 것을 비슷한 다른 것에 빗대어 나타내는 것
+토의||여럿이 모여 문제를 해결할 좋은 방법을 함께 찾는 말하기
+토론|토론(?!자)|찬성과 반대로 나뉘어 근거를 들며 자기 주장을 펼치는 말하기
+구조||여러 부분이 모여 전체를 이루는 짜임
+나열||여러 가지를 죽 늘어놓는 것
+원인||어떤 일이 일어나게 된 까닭
+현악기||바이올린이나 가야금처럼 줄을 울려 소리 내는 악기
+관악기||피리나 트럼펫처럼 관에 바람을 불어 넣어 소리 내는 악기
+타악기||북이나 심벌즈처럼 두드려서 소리 내는 악기
+척추동물||사람이나 새처럼 등뼈가 있는 동물
+무척추동물||지렁이나 오징어처럼 등뼈가 없는 동물
+포유류||새끼를 낳아 젖을 먹여 기르는 동물 무리
+암술||꽃의 한가운데에 있고, 씨와 열매를 만드는 부분
+수술|수술(?=[,로])|꽃에서 꽃가루를 만드는 부분
+꽃받침||꽃잎을 밑에서 받쳐 보호하는 부분
+텃새||철이 바뀌어도 한곳에서 계속 사는 새
+철새||철에 따라 사는 곳을 옮겨 다니는 새
+뜸을 들이다|뜸을 들|밥이나 음식이 속까지 잘 익도록 약한 불에 잠깐 그대로 두다
+절이다|절여|채소에 소금이 배어들게 하다
+버무리다|버무린|여러 가지를 한데 뒤섞다
+흑연||연필심을 만드는 검은색 재료
+절차||일을 해 나가는 순서와 방법
+마련하다|마련|필요한 것을 미리 준비해 갖추다
+존중||다른 사람이나 생각을 귀하게 여기는 것
+찬성편||주제에 '그렇다, 좋다'라고 하는 쪽
+반대편||주제나 의견에 '그렇지 않다'라고 하는 쪽
+찬성||어떤 의견이 옳거나 좋다고 뜻을 같이하는 것
+찬반||찬성과 반대를 함께 이르는 말
+주장 다지기||반론을 들은 뒤 자기편 주장을 한 번 더 강조하는 토론 단계
+주장 펼치기||자기편 주장과 근거를 처음 말하는 토론 단계
+주장||자기 생각이나 의견을 굳게 내세우는 것
+절약||함부로 쓰지 않고 아껴 쓰는 것
+실천||생각한 것을 실제로 행동하는 것
+처지||지금 놓여 있는 형편이나 사정
+판단 기준||무엇이 더 나은지 정할 때 견주어 보는 잣대
+기준||무엇을 정하거나 나눌 때 바탕이 되는 잣대
+순찰||여러 곳을 돌아다니며 살피는 것
+잣대||길이를 재는 막대. 여기서는 옳고 그름을 따지는 기준
+학급 문고||교실에 모아 두고 반 친구들이 함께 읽는 책
+~까닭||일이 생기게 된 이유
+빠듯하다|빠듯|시간이나 돈이 겨우 맞을 만큼 여유가 없다
+책임감||맡은 일을 끝까지 해내려는 마음
+책임|책임(?!감)|맡아서 꼭 해야 하는 일
+은유법||'A는 B이다'처럼 '~처럼' 없이 바로 빗대어 나타내는 방법
+직유법||'~처럼, ~같이, ~듯'을 써서 빗대어 나타내는 방법
+의인법||사람이 아닌 것을 사람처럼 나타내는 방법
+과장법||실제보다 크게 부풀려 나타내는 방법
+반복법||같은 말을 되풀이해서 나타내는 방법
+빗대다|빗[대댄댈댔]|바로 말하지 않고 비슷한 다른 것에 견주어 말하다
+대상||이야기하거나 살펴보는 상대나 물건
+생생하다|생생|바로 눈앞에서 보는 것처럼 또렷하다
+수치||계산하거나 재서 얻은 수
+재촉하다|재촉|어떤 일을 빨리 하라고 조르다
+인상적||마음에 깊이 남아 잊히지 않는 것
+인상 깊다|인상 깊|마음에 강하게 남다
+정겹다|정겨|다정하고 따뜻한 느낌이 들다
+정답다|정답(?=[고게])|서로 사이가 좋고 따뜻하다
+등딱지||거북이나 게의 등을 덮은 단단한 껍데기
+소복이||쌓이거나 담긴 모습이 볼록하게 많이
+백과사전||온갖 지식을 모아 풀이해 놓은 책
+저작권||글, 그림, 음악 등을 만든 사람이 자기 작품에 대해 가지는 권리
+초상권||자기 얼굴이나 모습이 함부로 쓰이지 않게 할 권리
+선거권||선거에서 투표할 수 있는 권리
+교육권||교육을 받을 수 있는 권리
+권리||어떤 일을 하거나 요구할 수 있는 자격
+출처||글이나 자료가 처음 나온 곳
+기관||어떤 일을 하려고 만든 단체나 곳
+근거||주장이나 의견을 뒷받침하는 까닭이나 자료
+뒷받침하다|뒷받침|옳다는 것을 보여 주어 힘을 실어 주다
+미세 먼지||눈에 보이지 않을 만큼 아주 작은 먼지
+하천||강이나 시내처럼 물이 흐르는 곳
+보고서||조사하거나 알아본 내용을 정리해 쓴 글
+구청||구에 사는 사람들을 위한 일을 맡아 하는 관청
+소식지||새 소식을 알리려고 만든 작은 신문이나 책
+무료||돈을 내지 않아도 되는 것
+활용||알맞게 잘 쓰는 것
+서평||책을 소개하고 평가를 담은 글
+평가||좋은지 나쁜지, 가치가 어떤지 따져 정하는 것
+~작품||시, 이야기, 그림처럼 지어낸 것
+실감 나다|실감|진짜로 겪는 듯한 느낌이 들다
+권하다|권하고|어떤 일을 해 보라고 말하다
+추천||좋다고 생각하는 것을 남에게 권하는 것
+~줄거리||이야기의 중요한 내용만 이은 것
+감동적||마음이 크게 움직일 만큼 느낌을 주는 것
+재주||무엇을 잘하는 능력
+목적어||문장에서 '무엇을'에 해당하는 말. 예: 책을 읽는다
+서술어||문장에서 '어찌하다, 어떠하다, 무엇이다'에 해당하는 말
+주어|주어(?!서)(?!야)|문장에서 '누가, 무엇이'에 해당하는 말
+맞춤법||우리말을 글자로 바르게 적는 규칙
+띄어쓰기||낱말과 낱말 사이를 띄어서 쓰는 규칙
+문장 성분||주어, 목적어, 서술어처럼 문장을 이루는 부분
+꾸며 주는 말||'예쁜 꽃'의 '예쁜'처럼 뒤에 오는 말을 자세하게 해 주는 말
+바자회||쓰던 물건이나 만든 물건을 모아 팔고, 그 돈을 좋은 일에 쓰는 행사
+학부모||학생의 아버지와 어머니
+진지|진지[를]|'밥'의 높임말
+잡수시다|잡수|'먹다'의 높임말
+댁|댁(?=[^가-힣]?[에의을이은 ])|남의 집을 높여 이르는 말
+계시다|계[시신]|'있다'의 높임말
+드리다|드[렸린려릴]|'주다'의 높임말
+께서||'이/가'의 높임말. 웃어른 뒤에 붙여 쓴다
+결코||'절대로'와 비슷한 말. 뒤에 '않다, 없다, 아니다'가 온다
+전혀||'조금도'라는 뜻. 뒤에 '않다, 없다'가 온다
+비록||'그렇다 하더라도'라는 뜻. 뒤에 '~지만, ~더라도'가 온다
+만약||'혹시 그런 일이 있으면'이라는 뜻. 뒤에 '~면'이 온다
+절대로||어떤 일이 있어도 꼭. 뒤에 '않다, 안 된다'가 자주 온다
+왜냐하면||까닭을 말할 때 쓰는 말. 뒤에 '~때문이다'가 온다
+추론||아는 것을 바탕으로 드러나지 않은 것을 미루어 생각하는 것
+함축||말이나 글 속에 많은 뜻을 담는 것
+의도||무엇을 하려고 하는 생각이나 목적
+문단||여러 문장이 모여 하나의 중심 생각을 나타내는 글의 덩어리
+개울||골짜기나 들에 흐르는 작은 물줄기
+반딧불이||여름밤에 꽁무니에서 빛을 내는 곤충
+수북하다|수북|쌓이거나 담긴 것이 불룩하게 많다
+돋보기||작은 글씨가 크게 보이도록 만든 안경이나 렌즈
+촉촉하다|촉촉|물기가 있어서 조금 젖은 듯하다
+시무룩하다|시무룩|마음에 들지 않아 말없이 뾰로통하다
+서성이다|서성|한곳에 있지 않고 자꾸 왔다 갔다 하다
+순식간||눈 깜짝할 만큼 아주 짧은 동안
+흠뻑||물이 줄줄 흐를 만큼 푹 젖은 모양
+건조하다|건조|물기가 없이 마르다
+어질러지다|어질러|물건이 제자리에 없이 흩어져 지저분해지다
+서운하다|서운|마음에 모자라 섭섭하다
+설득||잘 말해서 상대가 내 생각을 따르게 하는 것
+~광고||물건이나 생각을 널리 알려 사거나 따르게 하는 것
+기사|기사(?!님)|신문이나 인터넷에서 소식을 알리는 글
+조회 수||인터넷 글이나 영상을 본 횟수
+자극적||마음이나 느낌을 세게 건드리는 것
+과장|과장(?!법)|실제보다 지나치게 부풀려 나타내는 것
+부풀리다|부풀[려린렸]|실제보다 더 크게 말하다
+단정하다|단정|틀림없이 그렇다고 딱 잘라 정하다
+적절성||알맞은 정도. 주제나 상황에 잘 맞는지를 말한다
+적절하다|적절(?!성)|꼭 알맞다
+타당성||이치에 맞고 옳은 정도
+타당하다|타당(?!성)|이치에 맞아 옳다
+농도||공기나 물속에 어떤 것이 섞여 있는 진한 정도
+누리 소통망||인터넷에서 여러 사람과 글, 사진을 나누는 곳(SNS)
+공식||나라나 학교, 회사에서 정식으로 인정한 것
+표준어||교양 있는 사람들이 두루 쓰는 현대 서울말로 정한 말
+방언||어떤 지역에서만 쓰는 말. 사투리
+사투리||어떤 지역에서만 쓰는, 표준어가 아닌 말
+교양||배워서 갖춘 지식과 바른 몸가짐
+두루||빠짐없이 골고루, 널리
+외래어||'버스, 컴퓨터'처럼 다른 나라에서 들어와 우리말처럼 쓰는 말
+친근감||사이가 아주 가깝게 느껴지는 마음
+정서||사람 마음에 생기는 여러 가지 느낌
+민요||옛날부터 사람들 사이에 전해 내려오는 노래
+고장|고장(?! 나)(?! 난)(?! 났)|사람들이 모여 사는 지방이나 마을
+공손하다|공손|말이나 행동이 겸손하고 예의 바르다
+의견 조정||서로 다른 의견을 맞추어 모두 받아들일 수 있게 하는 것
+조정|조정(?=[하해을이])|서로 다른 것을 알맞게 맞추는 것
+합의점||서로 의견이 하나로 모이는 점
+절충||서로 다른 의견의 좋은 점을 알맞게 섞는 것
+양보||내 것이나 내 의견을 남에게 먼저 내어 주는 것
+다수결||많은 사람이 찬성한 쪽으로 정하는 것
+봉사||대가를 바라지 않고 남을 돕는 일
+견학 기록문||어떤 곳을 직접 찾아가 보고 듣고 느낀 것을 쓴 글
+견학||어떤 곳에 직접 가서 보고 배우는 것
+수목원||여러 가지 나무와 풀을 심어 기르고 보여 주는 곳
+~인물|인물(?! 사진)|이야기에 나오는 사람이나 동물
+사건||이야기에서 일어나는 일
+배경|배경(?!지식)|이야기가 일어나는 때와 곳
+극본||연극이나 드라마를 하려고 쓴 글
+대사|대사(?!관)|극본에서 인물이 하는 말
+지문||극본에서 인물의 행동, 표정, 말투를 알려 주는 부분
+해설||극본에서 때, 곳, 나오는 사람을 소개하는 부분
+수필||자기가 겪은 일과 느낌을 자유롭게 쓴 글
+갈래|갈래(?=[는로를가와])|글의 종류. 시, 이야기, 극, 수필 같은 것
+연|연(?=[으,])|시에서 여러 행이 모인 한 덩어리
+행|행(?=[과,])|시의 한 줄
+운율||시를 읽을 때 느껴지는 노래 같은 가락
+관객||공연이나 영화를 보는 사람
+성찰||자기 마음과 행동을 되돌아보고 살피는 것
+추구||목적을 이룰 때까지 뒤좇아 구하는 것
+가치||값어치. 소중하게 여길 만한 것
+비추다|비추어|다른 것과 견주어 보다
+정직||거짓이 없이 바르고 곧은 것
+효도||부모님을 잘 모시고 섬기는 것
+달이다|달여|약이나 차를 물에 넣고 오래 끓여 우러나게 하다
+탓하다|탓(?=[했하])|잘못된 일을 남 때문이라고 나무라다
+본받다|본받|좋은 점을 그대로 따라 하다
+다짐||꼭 하겠다고 마음을 굳게 먹는 것
+반론||남의 주장에 맞서 문제점을 말하는 것
+사회자||회의나 토론을 이끄는 사람
+판정단||누가 더 잘했는지 정하는 사람들
+청중||발표나 이야기를 듣는 사람들
+발언권||회의나 토론에서 말할 수 있는 권리
+논제||토론에서 이야기를 나눌 주제
+제한||정해 놓은 만큼만 하고 넘지 못하게 하는 것
+방해||남의 일을 잘하지 못하게 막는 것
+공정하다|공정|한쪽으로 치우치지 않고 올바르다
+복합양식||글, 사진, 소리, 영상처럼 여러 방법을 함께 쓴 것
+문자 언어||글자로 적어서 전하는 말
+음성 언어||말소리로 전하는 말
+수용자||글이나 영상 같은 매체 자료를 보고 듣는 사람
+카드뉴스||짧은 글과 그림을 여러 장의 카드에 담아 넘겨 보는 자료
+고려하다|고려[한해하]|여러 가지를 잘 헤아려 생각하다
+세균||눈에 보이지 않을 만큼 작은 생물. 병을 일으키기도 한다
+한자어||'학교, 일출'처럼 한자로 만들어진 말
+자막||영화나 영상 화면에 나오는 글자
+공유||여러 사람이 함께 나누어 가지는 것
+수칙||행동할 때 지켜야 할 규칙
+비판적||그대로 믿지 않고 옳고 그름을 따지는 것
+불량 식품||깨끗하지 않거나 몸에 좋지 않은 먹을거리
+성분표||무엇이 얼마나 들어 있는지 적은 표
+잔반||먹고 남은 밥과 반찬
+관용 표현||'발이 넓다'처럼 낱말들이 합쳐져 새로운 뜻으로 쓰이는 말
+고유어||'하늘, 바다'처럼 본디부터 있던 순우리말
+일출||해가 뜨는 것. 해돋이
+일몰||해가 지는 것. 해넘이
+월출||달이 뜨는 것
+일식||달이 해를 가려 해가 안 보이거나 일부만 보이는 일
+해돋이||해가 막 떠오르는 때나 그 모습
+해넘이||해가 막 지는 때나 그 모습
+씀씀이||돈이나 물건을 쓰는 정도
+티끌||티와 먼지처럼 아주 작은 것
+태산||아주 높고 큰 산
+마음을 졸이다|마음을 졸|걱정이 되어 속을 태우며 조마조마해하다
+눈이 높다|눈이 높|좋은 것만 찾고 웬만한 것은 마음에 들어 하지 않는다
+발이 넓다|발이 넓|아는 사람이 많다
+손이 크다|손이 크|돈이나 물건을 쓰는 것이 넉넉하다
+귀가 얇다|귀가 얇|남의 말을 쉽게 믿는다
+입이 짧다|입이 짧|음식을 가리거나 적게 먹는다
+입이 무겁다|입이 무겁|말을 함부로 옮기지 않고 비밀을 잘 지킨다
+손을 떼다|손을 떼|하던 일을 그만두다
+해치다|해[치친]|나쁘게 하거나 상하게 하다
+토기||흙을 빚어 구워 만든 옛날 그릇
+계획하기||글을 쓰는 목적과 읽을 사람을 정하는 단계
+내용 생성하기||쓸 내용을 떠올리고 자료를 모으는 단계
+내용 조직하기||떠올린 내용을 짜임에 맞게 묶고 순서를 정하는 단계
+고쳐쓰기||쓴 글을 다시 읽으며 잘못된 곳을 고치는 단계
+통일성||글의 모든 문장이 하나의 중심 생각으로 모이는 성질
+생각그물||중심 낱말에서 떠오르는 낱말을 선으로 이어 그린 그림
+목적||이루려고 하는 일이나 가려고 하는 방향
+속담||옛날부터 전해 오는, 가르침이 담긴 짧은 말
+쭈뼛쭈뼛||부끄럽거나 어색해서 머뭇거리는 모양
+~사실||실제로 있었던 일이나 확인할 수 있는 내용
+~의견||어떤 일에 대한 자기 생각
+~시청|시청(?!자)|시에 사는 사람들을 위한 일을 맡아 하는 관청
+~인구||한 나라나 지역에 사는 사람의 수
+~태도||어떤 일을 대하는 마음가짐이나 몸가짐
+~어색하다|어색|자연스럽지 않다`;
+let KWL=null;
+const kwFind=t=>{if(!KWL)KWL=KWT.split('\n').map(l=>{const p=l.split('|'),e=p[0][0]==='~',w=p[0].replace(/^~/,''),re=p[1]||w;return{w,m:p[2],e,re:new RegExp('(^|[^가-힣])('+re+')','g'),k:re.replace(/[\[(].*/,'').length}}).sort((a,b)=>b.k-a.k);
+ const used=[],hit=[];KWL.forEach(x=>{x.re.lastIndex=0;let m;while(m=x.re.exec(t)){const a=m.index+m[1].length,b=a+m[2].length;if(!used.some(u=>a<u[1]&&b>u[0])){used.push([a,b]);if(!hit.some(h=>h.w===x.w))hit.push({w:x.w,m:x.m,e:x.e,a})}x.re.lastIndex=b}});
+ hit.sort((p,q)=>p.a-q.a);const hard=hit.filter(h=>!h.e);return (hard.length?hard:hit).slice(0,6)};
+const kwBox=n=>{if(n.sid!=='ko')return '';const l=kwFind([n.t,n.ch&&n.ans>=0?n.ch[n.ans]:n.right||n.model||'',(n.ch||[]).join('\n'),n.wy||'',n.ex||''].join('\n'));
+ return l.length?`<div class="kw"><b>📖 어려운 낱말 풀이</b><dl>${l.map(x=>`<div><dt>${esc(x.w)}</dt><dd>${esc(x.m)}</dd></div>`).join('')}</dl></div>`:''};
 const notes=()=>{const all=st.notes.filter(n=>!nHid(n)),on=open().filter(nLive),bun=open().filter(nBundle),grad=all.filter(n=>n.fixed).length,due=rvList();
  const list=all.filter(n=>!nBundle(n)&&(noteF==='all'||n.sid===noteF)&&(showFixed||!n.fixed)).slice().sort((a,b)=>(a.fixed?1:0)-(b.fixed?1:0)||(a.due||'9').localeCompare(b.due||'9')||b.n-a.n);
  const per=BANK.map(s=>({s,o:on.filter(n=>n.sid===s.id).length,f:all.filter(n=>n.sid===s.id&&n.fixed).length}));const mx=Math.max(1,...per.map(p=>p.o+p.f));
@@ -1811,6 +2142,7 @@ const notes=()=>{const all=st.notes.filter(n=>!nHid(n)),on=open().filter(nLive),
   <div class="srs">${n.fixed?`<b style="color:var(--ok)">${md(n.fixed)} 졸업 ✔</b>`:`<span class="dots">${GAP.map((g,i)=>`<i class="${i<(n.stage||0)?'on':''}"></i>`).join('')}</span><b class="${isDue?'due':''}">${isDue?'오늘 복습':md(n.due)+' 복습'}</b>${n.streak?'<small>1번 맞힘, 한 번 더 맞히면 졸업</small>':''}`}</div>
   <div class="qt sm">${esc(n.t)}</div>
   ${noteAns(n)}
+  ${kwBox(n)}
   ${c&&c.v?`<div class="vids">${c.v.map(v=>`<a class="vid" data-vs="${n.sid}:${n.ui}" href="${yt(v[0])}" target="_blank" rel="noopener">▶ ${esc(v[1])}<small>${esc(v[2]||'')}${v[3]?' · '+esc(v[3]):''}</small></a>`).join('')}</div>`:''}
   ${n.fixed?'':`<button data-pr="${n.sid}:${n.ui}" style="background:var(--c);color:#fff">개념 보고 비슷한 문제 풀기</button>`}</article>`}).join('')}</div>`
   :`<p class="empty">${all.length?'남은 오답이 없어요. 잘했어요!':'아직 틀린 문제가 없어요. 틀린 문제는 여기에 차곡차곡 모여요.'}</p>`}
@@ -1835,7 +2167,12 @@ const report=()=>{const hs=st.hist||{},days=[];for(let i=6;i>=0;i--){const d=new
  ${isParent()?nClean():''}${shopAdmin()}<section><h2>과목별</h2><div class="days">${per.map(p=>`<div class="dy" style="--c:${p.s.c}"><span>${p.s.name} <small>숙달 ${p.s.units.filter((u,ui)=>mastery(p.s.id,ui)===3).length} · 익숙함 ${p.s.units.filter((u,ui)=>mastery(p.s.id,ui)===2).length}</small></span><div class="bar"><i style="width:${p.dn/p.s.units.length*100}%;background:var(--c)"></i></div><small>단원 ${p.dn}/${p.s.units.length} 완료 · 오답 ${p.w}번${st.res[p.s.id]?' · 레벨 '+(st.res[p.s.id].lv+1):''}</small></div>`).join('')}</div></section></main>`};
 const learn=()=>{const s=sess;return header()+`<main class="wrap" style="--c:${SUB[s.sid].c}"><div class="qtop"><button class="ghost" id="home">← 돌아가기</button><span class="jua" style="font-size:22px">먼저 개념을 확인해요</span><span></span></div>
  ${concept(s.sid,s.ui,true)}${ptMul(s.sid,0)<1?`<p class="note pausemsg">오늘 ${SUB[s.sid].name}은 벌써 하루 공부량(${qDay(s.sid)}문제)의 ${dayK(s.sid,0)}배를 풀었어요. 2배까지는 포인트가 다 나오고, 그 뒤로는 ${ptMul(s.sid,0)?'줄어들어요':'나오지 않아요'}. XP와 레벨은 그대로 올라요.</p>`:''}<div class="row" style="margin-top:18px"><button ${s.lesson?`data-lesson="${s.sid}:${s.ui}:${s.course||s.sid}"`:`data-go="${s.sid}:${s.ui}"`} style="background:var(--c);color:#fff">이해했어요, 문제 풀기 →</button></div></main>`};
-const gate=()=>{const s=sess,q=s.qs[s.i],c=C[q.sid]&&C[q.sid][q.ui],hasV=c&&c.v&&c.v.length;
+// 이 단원 영상을 한 번이라도 끝까지 봤는지 (vdone에서 적어요)
+const vSeen=q=>!!(q&&(st.vw||{})[q.sid+'-'+q.ui]);
+const gate=()=>{const s=sess,q=s.qs[s.i],c=C[q.sid]&&C[q.sid][q.ui],hasV=c&&c.v&&c.v.length,seen=hasV&&!q.pause&&!s.gw&&vSeen(q);
+ if(seen)return header()+`<main class="wrap" style="--c:${SUB[q.sid].c}"><div class="qtop"><button class="ghost" id="quit">← 그만하기</button><span class="jua" style="font-size:22px">비슷한 문제 전에 잠깐</span><span></span></div>
+ <div class="gate"><h2>이 단원 영상은 이미 봤어요 ✔</h2><p>다시 보지 않고 바로 비슷한 문제로 넘어가도 돼요. 헷갈리면 아래에서 개념이나 영상을 다시 볼 수 있어요.</p><button id="gatego" style="background:var(--c);color:#fff;margin-bottom:18px">비슷한 문제 풀기 →</button>
+ ${concept(q.sid,q.ui,true)}</div></main>`;
  return header()+`<main class="wrap" style="--c:${SUB[q.sid].c}"><div class="qtop"><button class="ghost" id="quit">← 그만하기</button><span class="jua" style="font-size:22px">비슷한 문제 전에 먼저 배워요</span><span></span></div>
  <div class="gate">${q.pause?'<p class="pausemsg jua">3문제를 연달아 틀렸어요. 잠깐 멈추고 개념을 다시 읽어요. 찍어서 풀면 점수를 받을 수 없어요.</p>':''}<h2>${hasV&&!q.pause?'① 영상을 보고 와요':'① 개념 정리를 읽어요'}</h2><p>${hasV&&!q.pause?'아래 영상 중 하나를 끝까지 보고 돌아오면 비슷한 문제가 열려요.':'아래 정리를 소리 내어 한 번 읽어 보세요.'}</p>
  ${concept(q.sid,q.ui,true)}
@@ -1857,7 +2194,7 @@ const quiz=()=>{const s=sess,q=s.qs[s.i],sub=SUB[q.sid],done=s.pick!==null,ok=do
   else{const head=q.typ==='c'?'아쉬워요! 정답은 '+MK[q.ans]+' '+esc(q.ch[q.ans]):q.typ==='e'?'모범 답안을 보며 다시 정리해 봐요':'아쉬워요! 정답은 '+esc(q.right);
    const mine=q.typ==='c'?`고른 답 ${MK[s.pick]} ${esc(q.ch[s.pick])}`:q.typ==='e'?'':`내가 쓴 답 ${esc(r.mine)}`;
    msg=`<b>${head}</b>`+(mine?`<span class="whyb"><strong>${mine}</strong>${r.wy?esc(r.wy):''}</span>`:'')+(q.ex?`<span class="sol"><strong>바른 풀이</strong>${esc(q.ex)}</span>`:'')}
-  fb=`<div class="fb ${ok?'ok':'no'}"><p>${msg}${cr}${!ok?`<br><strong>오답노트에 넣었어요. 내일 같은 유형의 새 문제로 다시 나와요.${nx?' 다음 화면에서 영상을 보고 비슷한 문제에 다시 도전해요.':''}</strong>`:''}</p><button id="next">${last?'결과 보기':'다음 문제 →'}</button></div>`
+  fb=`<div class="fb ${ok?'ok':'no'}"><p>${msg}${cr}${!ok?`<br><strong>오답노트에 넣었어요. 내일 같은 유형의 새 문제로 다시 나와요.${nx?(vSeen(s.qs[s.i+1])?' 이 단원 영상은 이미 봐서 바로 비슷한 문제에 도전할 수 있어요.':' 다음 화면에서 영상을 보고 비슷한 문제에 다시 도전해요.'):''}</strong>`:''}</p><button id="next">${last?'결과 보기':'다음 문제 →'}</button></div>`
    +(!ok&&cc&&!nx?`<details class="more"><summary>개념 다시 보기</summary>${concept(q.sid,q.ui,true)}</details>`:'')}
  return `<main class="wrap" style="--c:${sub.c}"><div class="qtop"><button class="ghost" id="quit">← 그만하기</button><span class="jua" style="font-size:22px">${title} · ${s.i+1} / ${total}</span>${s.combo>=2?`<span class="combo">${s.combo}연속 정답!</span>`:'<span></span>'}</div>
  <div class="prog"><i style="width:${(s.i+(done?1:0))/total*100}%"></i></div>
@@ -1959,8 +2296,50 @@ const checkSent=()=>{if(!sc||!isParent())return;let seen=0;try{seen=+localStorag
  const d=document.createElement('div');d.className='dlg sent';d.innerHTML=`<div><button class="dlgx" id="sentx" aria-label="닫기">✕</button><h3>📩 단아가 ${sentHead(nw)}를 보냈어요</h3>${nw.map(s=>`<p class="note">${esc(sentTitle(s))} · ${esc(whenS(s.at))}</p><p style="white-space:pre-line">${esc(s.text||'')}</p>`).join('')}<div class="row"><button id="sentok">확인</button></div></div>`;d._done=()=>{try{localStorage.setItem(SENTK,String(top))}catch(e){}};document.body.appendChild(d);
  try{history.pushState({dlg:1},'')}catch(e){}
  d.addEventListener('click',ev=>{if(ev.target.id==='sentok'||ev.target.id==='sentx'||ev.target===d)closeDlg(d)})};
+// ===== 기록 보내기 (아빠 잠금을 푼 부모님 탭에서만) =====
+const recName=()=>'단아공부기록_'+today()+'.txt';
+const recText=()=>{const L=[],p=x=>L.push(x),u=(sid,ui)=>(SUB[sid].units[ui]||{n:'(없는 단원)'}).n,ind=t=>String(t).replace(/\n/g,'\n      ');
+ p('단아 공부 기록');p('만든 때: '+today()+' '+new Date().toTimeString().slice(0,5)+' · 앱 v'+APPNO);p('총 '+st.xp+' XP (Lv.'+pLevel()+') · 연속 '+streak()+'일 · 포인트 '+(st.pt||0));
+ p('');p('■ 1. 과목별 진도');
+ BANK.forEach(s=>{const dn=s.units.filter((x,ui)=>st.done[s.id+'-'+ui]).length;p('');p('['+s.name+'] '+s.units.length+'단원 중 '+dn+'단원 끝냄');s.units.forEach((x,ui)=>{const d=st.done[s.id+'-'+ui];p('  '+(d?'✔':'·')+' '+x.n+' - '+MS[mastery(s.id,ui)]+(d?' ('+(typeof d==='string'?d+' ':'')+'끝냄)':''))})});
+ p('');p('■ 2. 레벨테스트');const tl=(st.tlog||[]).filter(t=>t&&SUB[t.sid]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.at||0)-(a.at||0));
+ if(!tl.length)p('  아직 치른 레벨테스트가 없어요.');
+ tl.forEach(t=>{p('');p('['+t.date+'] '+SUB[t.sid].name+' 레벨테스트 - Lv.'+(t.lv+1)+' '+(LV[t.lv]||[''])[0]+', '+t.p+'점, '+t.n+'문제 중 '+t.ok+'개 정답');(t.units||[]).forEach((x,ui)=>{if(Array.isArray(x)&&SUB[t.sid].units[ui])p('  · '+u(t.sid,ui)+': '+x[0]+'/'+x[1])})});
+ const un=BANK.filter(s=>!tl.some(t=>t.sid===s.id));if(tl.length&&un.length){p('');p('아직 안 치른 과목: '+un.map(s=>s.name).join(', '))}
+ const ns=(st.notes||[]).filter(n=>!nHid(n)&&SUB[n.sid]);p('');p('■ 3. 오답 '+ns.length+'개 (남은 오답 '+ns.filter(n=>!n.fixed).length+'개, 졸업 '+ns.filter(n=>n.fixed).length+'개)');
+ BANK.forEach(s=>{const l=ns.filter(n=>n.sid===s.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!l.length)return;p('');p('['+s.name+'] '+l.length+'개');
+  l.forEach((n,i)=>{const t=n.typ||'c',c=t==='c';p('');p('  '+(i+1)+') ['+n.date+'] '+u(n.sid,n.ui)+' · '+n.n+'번 틀림 · '+(n.fixed?'졸업 '+n.fixed:'아직 남음'));p('      문제: '+ind(n.t));
+   if(c&&n.ch)p('      보기: '+n.ch.map((x,k)=>MK[k]+' '+x).join(' / '));
+   const mine=c?(n.pick>=0&&n.ch?n.ch[n.pick]:''):n.mine;if(mine)p('      단아 답: '+ind(mine));
+   const right=c?(n.ch&&n.ans>=0?n.ch[n.ans]:''):t==='e'?n.model:n.right;if(right)p('      '+(t==='e'?'모범 답안':'정답')+': '+ind(right));if(n.ex)p('      풀이: '+ind(n.ex))})});
+ p('');p('■ 4. 포인트');p('지금 가진 포인트: '+(st.pt||0)+' (하루 최대 '+PTDAY+'포인트)');
+ p('');p('[사용 내역]');const bl=buyList();if(!bl.length)p('  아직 쓴 적이 없어요.');bl.forEach(b=>p('  '+b.date+'  -'+b.c+'  '+b.n+' ('+buySt(b)+')'));
+ p('');p('[날짜별로 모은 포인트]');const es=Object.keys(st.ph||{}).sort().reverse().filter(k=>earnSum(st.ph[k])||st.ph[k].cut);if(!es.length)p('  아직 기록이 없어요. (v1.6부터 날짜별로 남아요)');es.forEach(k=>p('  '+k+'  +'+earnSum(st.ph[k])+'  '+earnTxt(st.ph[k])));
+ return L.join('\r\n').replace(/\r?\n/g,'\r\n')+'\r\n'};
+const recFile=(name,text)=>new File(['\ufeff'+text],name,{type:'text/plain'});
+const recCan=f=>{try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
+const recDown=f=>{const a=document.createElement('a'),url=URL.createObjectURL(f);a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('이 기기의 다운로드 폴더에 저장했어요: '+f.name)};
+// 공유 창 → 안 되면 파일 내려받기 → 설치한 앱(공유도 내려받기도 막힌 곳)은 크롬으로 넘겨서 공유
+const recSend=async(name,text)=>{const f=recFile(name,text);
+ if(recCan(f)){try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name==='AbortError')return;if(isNative())return recNative(name,text);return recDown(f)}}
+ if(isNative())return recNative(name,text);recDown(f)};
+const recNative=(name,text)=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div><h3>크롬에서 공유해요</h3><p>설치한 앱에서는 안드로이드 공유 창을 바로 열 수 없어요. 크롬으로 넘어가서 "공유하기"를 누르면 구글 드라이브에 저장할 수 있어요.</p><p class="note">기록은 인터넷에 올라가지 않고 이 태블릿 안에서 크롬으로만 전해져요.</p><div class="row"><button id="rcgo">크롬으로 열기</button><button class="ghost" id="rccp">글로 복사하기</button><button class="ghost" id="rcno">닫기</button></div></div>`;document.body.appendChild(d);
+ d.addEventListener('click',async ev=>{const id=ev.target.id;if(id==='rcno'||ev.target===d)return d.remove();
+  if(id==='rccp'){try{await navigator.clipboard.writeText(text);toast('복사했어요. 구글 문서나 메모에 붙여 넣어 주세요')}catch(e){toast('복사하지 못했어요')}return}
+  if(id==='rcgo'){try{location.href='googlechrome://navigate?url='+encodeURIComponent(SITE+'#rec='+await recPack(name,text))}catch(e){toast('크롬을 열지 못했어요. 글로 복사하기를 써 주세요')}}})};
+const recPack=async(name,text)=>{const u=new TextEncoder().encode(JSON.stringify({n:name,t:text}));try{return '1'+ub64(await zip(u))}catch(e){return '0'+ub64(u)}};
+const recUnpack=async s=>{let u=b64u(s.slice(1));if(s[0]==='1')u=await zip(u,true);const o=JSON.parse(new TextDecoder().decode(u));return{n:String(o.n||'').replace(/[\\/:*?"<>|]/g,'').slice(0,60)||'단아공부기록.txt',t:String(o.t||'')}};
+let recIn=null;const RECK='dana-rec';
+const recView=()=>`<main class="wrap" style="padding-top:24px"><h2>단아 공부 기록 보내기</h2><p>파일이 준비됐어요: <b>${esc(recIn.n)}</b></p><p class="note">"공유하기"를 누르고 구글 드라이브를 고르면 저장돼요.</p><div class="row"><button id="recshare" style="background:var(--acc);color:#fff">공유하기</button><button class="ghost" id="recdown">파일로 내려받기</button><button class="ghost" id="recend">닫기</button></div><pre class="recpre">${esc(recIn.t)}</pre></main>`;
+const handleRec=async()=>{const m=/^#rec=(.+)$/.exec(location.hash);let raw=m&&m[1];try{if(raw){sessionStorage.setItem(RECK,raw);history.replaceState(null,'',location.pathname+location.search)}else raw=sessionStorage.getItem(RECK)}catch(e){}
+ if(!raw)return;try{recIn=await recUnpack(raw);view='rec';render()}catch(e){try{sessionStorage.removeItem(RECK)}catch(_){}toast('기록을 열지 못했어요')}};
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='recsend'&&pUnlock)recSend(recName(),recText());
+ if(b.id==='recshare'&&recIn)recSend(recIn.n,recIn.t);
+ if(b.id==='recdown'&&recIn)recDown(recFile(recIn.n,recIn.t));
+ if(b.id==='recend'){recIn=null;try{sessionStorage.removeItem(RECK)}catch(_){}view='home';render()}});
 const shareBtn='<button id="share" style="background:#fee500;color:#191919">아빠에게 보내기</button>';
-const render=()=>{if(view!=='speed')stopSpeed();app.innerHTML=view==='speed'?speedView():view==='cards'?cardsView():view==='play'?playView():view==='shop'?shop():view==='gate'?gate():view==='quiz'?quiz():view==='result'?result():view==='notes'?notes():view==='concepts'?concepts():view==='wq'?wqView():view==='recap'?recapView():view==='learn'?learn():view==='report'?report():home();
+const render=()=>{if(view!=='speed')stopSpeed();if(view!=='report')pUnlock=false;app.innerHTML=view==='rec'&&recIn?recView():view==='speed'?speedView():view==='cards'?cardsView():view==='play'?playView():view==='shop'?shop():view==='gate'?gate():view==='quiz'?quiz():view==='result'?result():view==='notes'?notes():view==='concepts'?concepts():view==='wq'?wqView():view==='recap'?recapView():view==='learn'?learn():view==='report'?report():home();
  const ti=document.getElementById('tin');if(ti&&!ti.disabled&&view==='quiz'){try{ti.focus({preventScroll:true})}catch(e){}}if(view==='quiz'||view==='speed')padInit();app.querySelectorAll('.fx').forEach(fracify);
  if(view==='quiz'&&sess&&sess.pick===null&&sess._qk!==sess.i){sess._qk=sess.i;sess.qAt=Date.now()}
  // 답을 내면 결과가 화면 안에 보이게 한 번 내려 줘요
@@ -2069,24 +2448,33 @@ const QUESTS={
 const pickQuests=()=>{const ids=Object.keys(QUESTS).filter(k=>(k!=='listen3'||ttsOK())&&(k!=='grad1'||open().length));let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))%9973;
  const out=[];while(out.length<3&&ids.length){h=(h*7+13)%9973;out.push(ids.splice(h%ids.length,1)[0])}return out};
 const quests=()=>{const d=day();d.q=d.q||{};if(!d.qs)d.qs=pickQuests();d.qd=d.qd||{};return d.qs.map(id=>{const Q=QUESTS[id];return{id,t:Q[0],v:Math.min(Q[1](d),Q[2]),m:Q[2],ok:!!d.qd[id]}})};
-const checkQuests=()=>{const d=day();let got=0;quests().forEach(q=>{if(!q.ok&&q.v>=q.m){d.qd[q.id]=1;st.pt=(st.pt||0)+10;got++;setTimeout(()=>toast(`퀘스트 완료: ${q.t} +10 포인트`),300+got*900)}});
- if(got&&!d.qall&&quests().every(q=>q.ok)){d.qall=1;if((st.freeze||0)<2){st.freeze=(st.freeze||0)+1;setTimeout(()=>{toast('퀘스트 3개 모두 완료! 연속 기록 보호권 +1');confetti()},300+(got+1)*900)}else{st.pt+=10;setTimeout(()=>{toast('퀘스트 3개 모두 완료! +10 포인트');confetti()},300+(got+1)*900)}}};
-const questBox=()=>{const qs=quests();return `<section class="quest"><div class="gh"><h2>오늘의 퀘스트</h2><span class="note">하나에 10포인트 · 3개 다 하면 연속 기록 보호권</span></div>
+const checkQuests=()=>{const d=day();let got=0;quests().forEach(q=>{if(!q.ok&&q.v>=q.m){d.qd[q.id]=1;const g=addPt(10,'q'),m=`퀘스트 완료: ${q.t} · ${ptTxt(g)}`;got++;setTimeout(()=>toast(m),300+got*900)}});
+ if(got&&!d.qall&&quests().every(q=>q.ok)){d.qall=1;if((st.freeze||0)<2){st.freeze=(st.freeze||0)+1;setTimeout(()=>{toast('퀘스트 3개 모두 완료! 연속 기록 보호권 +1');confetti()},300+(got+1)*900)}else{const m='퀘스트 3개 모두 완료! '+ptTxt(addPt(10,'x'));setTimeout(()=>{toast(m);confetti()},300+(got+1)*900)}}};
+const questBox=()=>{const qs=quests();return `<section class="quest"><div class="gh"><h2>오늘의 퀘스트</h2><span class="note">하나에 10포인트 · 3개 다 하면 연속 기록 보호권 · 오늘 모은 포인트 <b>${day().pe||0}/${PTDAY}</b></span></div>
  <div class="qlist">${qs.map(q=>`<div class="qi ${q.ok?'ok':''}"><span class="chk">${q.ok?'✔':'★'}</span><b>${esc(q.t)}</b><div class="bar"><i style="width:${q.v/q.m*100}%"></i></div><small>${q.v}/${q.m}</small></div>`).join('')}</div>
  <div class="fr"><span>🔥 <b>${streak()}일</b> 연속 공부</span><span>🛡️ 보호권 <b>${st.freeze||0}</b>/2 <small>공부를 하루 빠져도 보호권이 연속 기록을 지켜 줘요</small></span></div></section>`};
 
 // --- 포인트 상점 ---
 const FREEZE_COST=50;
 const shop=()=>{const items=st.shop||[],wait=(st.buys||[]).filter(b=>!b.given);
- return header()+`<main class="wrap"><section class="shopTop"><div><h2>포인트 상점</h2><p class="note">문제를 맞히면 1포인트, 퀘스트 하나에 10포인트, 오늘의 목표를 다 채우면 20포인트, 단원을 끝내면 10포인트를 받아요.</p></div><div class="ptbig jua">⭐ ${st.pt||0}<small>포인트</small></div></section>
+ return header()+`<main class="wrap"><section class="shopTop"><div><h2>포인트 상점</h2><p class="note">문제를 맞히면 1포인트, 퀘스트 하나에 10포인트, 오늘의 목표를 다 채우면 20포인트, 단원을 끝내면 10포인트, 60초 챌린지 최고 기록을 깨면 10포인트를 받아요. <b>포인트는 하루에 ${PTDAY}점까지 모을 수 있어요.</b></p><div class="ptday"><small>오늘 모은 포인트 ${day().pe||0} / ${PTDAY}</small><div class="bar"><i style="width:${(day().pe||0)/PTDAY*100}%;background:var(--acc)"></i></div></div></div><div class="ptbig jua">⭐ ${st.pt||0}<small>포인트</small></div></section>
  <section><div class="shopg">
   <div class="item" style="--c:#1098ad"><b class="jua">🛡️ 연속 기록 보호권</b><small>하루 빠져도 연속 기록이 이어져요 (최대 2개, 지금 ${st.freeze||0}개)</small><button data-buy="freeze" ${(st.pt||0)<FREEZE_COST||(st.freeze||0)>=2?'disabled':''}>${FREEZE_COST} 포인트</button></div>
   ${items.map((it,i)=>`<div class="item" style="--c:${['#ff5d8f','#7950f2','#f08c00','#0ca678','#3b6cf6'][i%5]}"><b class="jua">🎁 ${esc(it.n)}</b><small>아빠가 정한 보상이에요</small><button data-buy="${i}" ${(st.pt||0)<it.c?'disabled':''}>${it.c} 포인트</button></div>`).join('')}
  </div>${items.length?'':'<p class="empty">아직 아빠가 정한 보상이 없어요. 부모님 탭에서 정할 수 있어요.</p>'}</section>
- <section><h2>받기를 기다리는 보상</h2>${wait.length?`<div class="days">${wait.map(b=>`<div class="dy"><span>🎁 ${esc(b.n)}</span><small>${md(b.date)}에 ${b.c}포인트로 바꿨어요</small><small>아빠 확인을 기다려요</small></div>`).join('')}</div><div class="row" style="margin-top:12px">${shareBtn}</div>`:'<p class="empty">기다리는 보상이 없어요.</p>'}</section></main>`};
+ <section><h2>받기를 기다리는 보상</h2>${wait.length?`<div class="days">${wait.map(b=>`<div class="dy"><span>🎁 ${esc(b.n)}</span><small>${md(b.date)}에 ${b.c}포인트로 바꿨어요</small><small>아빠 확인을 기다려요</small></div>`).join('')}</div><div class="row" style="margin-top:12px">${shareBtn}</div>`:'<p class="empty">기다리는 보상이 없어요.</p>'}</section>
+ <section><h2>포인트 사용 내역</h2>${ptHist()}</section></main>`};
+const buySt=b=>b.k==='freeze'?'바로 받았어요':b.given?(typeof b.given==='string'?md(b.given)+'에 받았어요':'받았어요'):'아빠 확인을 기다려요';
+const earnTxt=x=>Object.keys(PTWHY).filter(k=>x[k]).map(k=>PTWHY[k]+' '+x[k]).join(' · ')+(x.cut?` (하루 ${PTDAY}점이 넘어서 ${x.cut}점은 안 쌓였어요)`:'');
+const earnSum=x=>Object.keys(PTWHY).reduce((t,k)=>t+(x[k]||0),0);
+const buyList=()=>(st.buys||[]).map((b,i)=>({b,i})).sort((p,q)=>String(q.b.date).localeCompare(String(p.b.date))||q.i-p.i).map(x=>x.b);
+const ptHist=()=>{const l=buyList(),row=b=>`<div class="dy"><span>${b.k==='freeze'?'🛡️':'🎁'} ${esc(b.n)}</span><small><span class="minus">−${b.c}포인트</span>${b.left!==undefined?' · 남은 포인트 '+b.left:''}</small><small>${md(b.date)} · ${buySt(b)}</small></div>`;
+ const es=Object.keys(st.ph||{}).sort().reverse().filter(k=>earnSum(st.ph[k])||st.ph[k].cut).slice(0,30);
+ return (l.length?`<div class="days">${l.slice(0,10).map(row).join('')}</div>${l.length>10?`<details class="phist"><summary>지난 사용 내역 ${l.length-10}개 더 보기</summary><div class="days">${l.slice(10).map(row).join('')}</div></details>`:''}`:'<p class="empty">아직 포인트를 쓴 적이 없어요.</p>')
+ +`<details class="phist"><summary>날짜별로 모은 포인트 보기</summary>${es.length?`<div class="days">${es.map(k=>`<div class="dy"><span>${md(k)}</span><b>+${earnSum(st.ph[k])}포인트</b><small>${earnTxt(st.ph[k])}</small></div>`).join('')}</div>`:'<p class="empty">아직 기록이 없어요. 이제부터 모은 포인트가 날짜별로 남아요.</p>'}</details>`};
 const buy=k=>{const d=document.createElement('div');d.className='dlg';const it=k==='freeze'?{n:'연속 기록 보호권',c:FREEZE_COST}:st.shop[+k];if(!it)return;
  d.innerHTML=`<div><h3>${esc(it.n)}</h3><p>${it.c}포인트를 쓸까요? 남는 포인트는 ${(st.pt||0)-it.c}포인트예요.</p><div class="row"><button id="byes">바꾸기</button><button class="ghost" id="bno">취소</button></div></div>`;document.body.appendChild(d);
- d.addEventListener('click',ev=>{if(ev.target.id==='byes'&&(st.pt||0)>=it.c){st.pt-=it.c;if(k==='freeze')st.freeze=Math.min(2,(st.freeze||0)+1);else st.buys=(st.buys||[]).concat([{n:it.n,c:it.c,date:today(),given:false}]);save();render();toast(k==='freeze'?'보호권을 샀어요!':'아빠에게 알려 주세요! 부모님 탭에서 확인해요');confetti()}
+ d.addEventListener('click',ev=>{if(ev.target.id==='byes'&&(st.pt||0)>=it.c){st.pt-=it.c;st.ptS=(st.ptS||0)+it.c;const fz=k==='freeze';if(fz)st.freeze=Math.min(2,(st.freeze||0)+1);st.buys=(st.buys||[]).concat([Object.assign({n:it.n,c:it.c,date:today(),at:Date.now(),left:st.pt,given:fz?today():false},fz?{k:'freeze'}:{})]);save();render();toast(k==='freeze'?'보호권을 샀어요!':'아빠에게 알려 주세요! 부모님 탭에서 확인해요');confetti()}
   if(['byes','bno'].includes(ev.target.id)||ev.target===d)d.remove()})};
 // 부모님: 보상 정하기와 지급 확인 (잠금 번호)
 let pUnlock=false;
@@ -2094,7 +2482,9 @@ const shopAdmin=()=>{const wait=(st.buys||[]).filter(b=>!b.given),items=st.shop|
  return `<section><h2>포인트 상점 관리 <small class="note">부모님용</small></h2><p class="note">단아가 가진 포인트 ⭐ ${st.pt||0}. 보상을 바꾸면 단아가 상점에서 고를 수 있어요.</p>
  ${wait.length?`<div class="days" style="margin-bottom:12px">${wait.map((b,i)=>`<div class="dy ok"><span>🎁 ${esc(b.n)}</span><small>${md(b.date)} · ${b.c}포인트</small>${pUnlock?`<button class="small" data-give="${st.buys.indexOf(b)}">줬어요</button>`:'<small>잠금을 풀면 지급 확인을 할 수 있어요</small>'}</div>`).join('')}</div>`:'<p class="empty">받기를 기다리는 보상이 없어요.</p>'}
  ${!pUnlock?`<button class="ghost" id="punlock">${st.pin?'잠금 번호 넣고 관리하기':'관리하기 (잠금 번호 정하기)'}</button>`:`<div class="adm">${items.map((it,i)=>`<div class="ai"><input data-in="${i}" value="${esc(it.n)}" maxlength="30" aria-label="보상 이름"><input data-ic="${i}" type="number" min="10" step="10" value="${it.c}" aria-label="포인트"><button class="ghost small" data-idel="${i}">빼기</button></div>`).join('')}
-  <div class="row"><button class="small" id="iadd">보상 추가</button><button class="ghost small" id="plock">잠그기</button></div><p class="note">이름과 포인트를 고치면 바로 저장돼요. 문제 1개 정답이 1포인트, 하루 목표와 퀘스트를 다 하면 하루 약 70~80포인트예요.</p></div>`}</section>`};
+  <div class="row"><button class="small" id="iadd">보상 추가</button><button class="ghost small" id="plock">잠그기</button></div><p class="note">이름과 포인트를 고치면 바로 저장돼요. 문제 1개 정답이 1포인트, 퀘스트·단원 끝내기·기록 갱신이 10포인트, 하루 목표가 20포인트이고, 하루에 모두 합쳐 ${PTDAY}포인트까지만 쌓여요.</p>
+  <div class="recbox"><h3>기록 보내기</h3><p class="note">과목별 진도, 레벨테스트 결과, 오답, 포인트 내역을 날짜가 적힌 파일 하나로 만들어요. 공유 창에서 구글 드라이브를 고르면 저장돼요. 잠금을 풀었을 때만 보이고, 다른 화면으로 가면 다시 잠겨요.</p><button id="recsend" style="background:var(--acc);color:#fff">📤 기록 보내기</button></div></div>
+  <h3>포인트 사용 내역</h3>${ptHist()}`}</section>`};
 // 부모님 폰으로 연결하거나 바꿀 때 잠금 번호(상점 관리 번호)를 물어요. 3번 틀리면 취소돼요.
 const pinAsk=need=>new Promise(res=>{const d=document.createElement('div');d.className='dlg';
  d.innerHTML=`<div><h3>부모님 잠금 번호</h3><p>부모님 폰으로 연결하려면 상점 관리에 쓰는 숫자 4자리를 넣어 주세요.</p><input id="pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:28px;width:8em;padding:8px 12px;border-radius:12px;border:2px solid #ccc;letter-spacing:.3em"><div class="row" style="margin-top:12px"><button id="p2ok">확인</button><button class="ghost" id="p2no">취소</button></div></div>`;
@@ -2129,10 +2519,10 @@ const stopSpeed=()=>{if(spTimer){clearInterval(spTimer);spTimer=null}};
 const startSpeed=mode=>{stopSpeed();spd={mode,end:Date.now()+60000,ok:0,n:0,q:spQ(mode),over:false,flash:''};view='speed';render();scrollTo(0,0);
  spTimer=setInterval(()=>{if(!spd||spd.over)return stopSpeed();const left=Math.max(0,Math.ceil((spd.end-Date.now())/1000)),e=document.getElementById('sptm');if(e){e.textContent=left;e.parentElement.style.setProperty('--t',left/60*100)}if(left<=0)endSpeed()},200)};
 const endSpeed=()=>{stopSpeed();if(!spd||spd.over)return;spd.over=true;const s=st.speed=st.speed||{best:{},plays:0};s.plays=(s.plays||0)+1;const old=s.best[spd.mode]||0;spd.old=old;spd.rec=spd.ok>old;
- if(spd.rec){s.best[spd.mode]=spd.ok;if(old){st.pt=(st.pt||0)+10}}addXp(Math.min(40,spd.ok*2));const d=day();d.q=d.q||{};d.q.speed=(d.q.speed||0)+1;markDay();if(spd.ok>=20)award('speed20');checkQuests();save();render();if(spd.rec&&old)confetti()};
+ if(spd.rec){s.best[spd.mode]=spd.ok;if(old)spd.pt=addPt(10,'r')}addXp(Math.min(40,spd.ok*2));const d=day();d.q=d.q||{};d.q.speed=(d.q.speed||0)+1;markDay();if(spd.ok>=20)award('speed20');checkQuests();save();render();if(spd.rec&&old)confetti()};
 const spAnswer=k=>{if(!spd||spd.over)return;if(Date.now()>=spd.end)return endSpeed();spd.n++;const ok=k===spd.q.ans;if(ok)spd.ok++;spd.flash=ok?'ok':'no';spd.lastQ=spd.q;spd.lastPick=k;spd.q=spQ(spd.mode);render()};
 const speedView=()=>{if(!spd)return playView();const m=SPM[spd.mode],best=(st.speed&&st.speed.best[spd.mode])||0;
- if(spd.over)return header()+`<main class="wrap" style="--c:#f08c00"><div class="big"><div><div class="jua">60초 ${m[0]}</div><div class="n">${spd.ok}개</div></div><div class="lvn">${spd.rec?(spd.old?'신기록! 🎉 +10 포인트':'첫 기록이에요!'):'최고 기록 '+best+'개에 도전해요'}<div style="font:17px 'Nanum Gothic',sans-serif">${spd.n}문제 중 ${spd.ok}개 정답 · 최고 기록 ${best}개 · +${Math.min(40,spd.ok*2)} XP</div></div></div>
+ if(spd.over)return header()+`<main class="wrap" style="--c:#f08c00"><div class="big"><div><div class="jua">60초 ${m[0]}</div><div class="n">${spd.ok}개</div></div><div class="lvn">${spd.rec?(spd.old?'신기록! 🎉 '+ptTxt(spd.pt):'첫 기록이에요!'):'최고 기록 '+best+'개에 도전해요'}<div style="font:17px 'Nanum Gothic',sans-serif">${spd.n}문제 중 ${spd.ok}개 정답 · 최고 기록 ${best}개 · +${Math.min(40,spd.ok*2)} XP</div></div></div>
   <div class="row"><button data-speed="${spd.mode}" style="background:var(--c);color:#fff">한 판 더</button><button class="ghost" id="play">놀이터로</button><button class="ghost" id="home">처음으로</button></div></main>`;
  const left=Math.max(0,Math.ceil((spd.end-Date.now())/1000));
  return `<main class="wrap" style="--c:#f08c00"><div class="qtop"><button class="ghost" id="spquit">← 그만하기</button><span class="jua" style="font-size:22px">60초 ${m[0]} · 최고 ${best}개</span><span class="combo">${spd.ok}개 정답</span></div>
@@ -2228,11 +2618,16 @@ const parseCode=t=>{t=String(t||'');try{t=decodeURIComponent(t)}catch(e){}t=t.re
 // 두 기기 기록 합치기: 오답·완료 단원·배지·날짜별 기록은 합치고, 숫자는 큰 쪽
 const mergeSt=(a,b)=>{const m=Object.assign({},b,a);const o=(x,y)=>Object.assign({},y||{},x||{});
  m.done=o(a.done,b.done);m.mastered=o(a.mastered,b.mastered);m.badges=o(b.badges,a.badges);m.seen=o(a.seen,b.seen);m.words=o(b.words,a.words);m.ua=o(b.ua,a.ua);
- m.xp=Math.max(a.xp||0,b.xp||0);m.pt=Math.max(a.pt||0,b.pt||0);m.fixed=Math.max(a.fixed||0,b.fixed||0);
+ m.xp=Math.max(a.xp||0,b.xp||0);ptInit(a);ptInit(b);m.ptE=Math.max(a.ptE||0,b.ptE||0);m.ptS=Math.max(a.ptS||0,b.ptS||0);m.pt=Math.max(0,m.ptE-m.ptS);if((b.ptS||0)>(a.ptS||0))m.freeze=b.freeze;
+ {const bk=l=>{const c={},r={};(l||[]).forEach(x=>{const k0=[x.n,x.c,x.date,x.at||''].join('|');c[k0]=(c[k0]||0)+1;r[k0+'|'+c[k0]]=x});return r},x=bk(a.buys),y=bk(b.buys);
+  m.buys=[...new Set(Object.keys(y).concat(Object.keys(x)))].map(k=>x[k]&&y[k]?Object.assign({},y[k],x[k],{given:x[k].given||y[k].given}):x[k]||y[k]).sort((p,q)=>String(p.date).localeCompare(String(q.date))||(p.at||0)-(q.at||0))}
+ m.vw=o(a.vw,b.vw);{const h={};for(const s of [b.ph||{},a.ph||{}])for(const d in s){h[d]=h[d]||{};for(const k in s[d])h[d][k]=Math.max(h[d][k]||0,s[d][k])}m.ph=h}
+ {const t={};(b.tlog||[]).concat(a.tlog||[]).forEach(x=>{t[x.sid+'|'+x.date+'|'+(x.at||0)]=x});m.tlog=Object.values(t).sort((p,q)=>String(p.date).localeCompare(String(q.date))||(p.at||0)-(q.at||0))}
+ m.fixed=Math.max(a.fixed||0,b.fixed||0);
  const h=Object.assign({},b.hist||{});for(const d in a.hist||{}){if(!h[d]||(a.hist[d].n||0)>=(h[d].n||0))h[d]=a.hist[d]}m.hist=h;
  const res=Object.assign({},b.res||{});for(const s in a.res||{}){if(!res[s]||(a.res[s].date||'')>=(res[s].date||''))res[s]=a.res[s]}m.res=res;
  const nm={};(b.notes||[]).concat(a.notes||[]).forEach(n=>{const p=nm[n.id];if(!p||(n.n||0)>(p.n||0)||(!n.fixed&&p.fixed&&(n.n||0)>=(p.n||0)))nm[n.id]=n});m.notes=Object.values(nm);
- if(a.day||b.day){const x=a.day,y=b.day;m.day=!x?y:!y?x:x.date!==y.date?(x.date>y.date?x:y):((x.n||0)>=(y.n||0)?x:y)}
+ if(a.day||b.day){const x=a.day,y=b.day;m.day=!x?y:!y?x:x.date!==y.date?(x.date>y.date?x:y):((x.n||0)>=(y.n||0)?x:y);if(x&&y&&x.date===y.date)m.day=Object.assign({},m.day,{pe:Math.max(x.pe||0,y.pe||0)})}
  m.days=[...new Set((a.days||[]).concat(b.days||[]))].sort();m.upd=Math.max(a.upd||0,b.upd||0);
  {const u=Object.assign({},b.nrule||{});for(const k in a.nrule||{})if(!u[k]||(a.nrule[k].at||0)>=(u[k].at||0))u[k]=a.nrule[k];m.nrule=u}
  {const ga=a.goalAt||0,gb=b.goalAt||0;m.goal=ga>=gb?(a.goal||b.goal):(b.goal||a.goal);m.ses=ga>=gb?(a.ses||b.ses):(b.ses||a.ses);m.start=ga>=gb?(a.start||b.start):(b.start||a.start);m.goalAt=Math.max(ga,gb);
@@ -2248,7 +2643,7 @@ const vback=()=>{if(!vopen)return;const v=vopen;vopen=null;const dur=Date.now()-
  if(dur<VMIN){toast('영상을 끝까지 보고 와요. 보고 오면 확인 문제가 나와요');return}
  vdone(v,Math.min(dur,15*60000))};
 // 영상을 다 본 뒤: 본 시간 기록 → (틀린 뒤 배우기면) 비슷한 문제, (복습 칸이면) 확인 문제 2개, 그 밖에는 확인 문제를 권해요
-const vdone=(v,ms)=>{const d=day();d.vsec=(d.vsec||0)+ms/1000;save();
+const vdone=(v,ms)=>{const d=day();d.vsec=(d.vsec||0)+ms/1000;if(SUB[v.sid]&&SUB[v.sid].units[v.ui]){st.vw=st.vw||{};st.vw[v.sid+'-'+v.ui]=today()}save();
  if(v.gate&&sess&&view==='gate'){sess.gw=1;render();return}
  if(!SUB[v.sid]||!SUB[v.sid].units[v.ui])return render();
  if(v.recap||view==='recap'){d.cur=1;return startVQ(v.sid,v.ui)}
@@ -2259,15 +2654,20 @@ let ytReady=null,ytP=null,vplay=null;
 const ytApi=()=>ytReady||(ytReady=new Promise((res,rej)=>{if(window.YT&&window.YT.Player)return res(window.YT);const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{try{prev&&prev()}catch(e){}res(window.YT)};
  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>rej(new Error('yt'));document.head.appendChild(s);setTimeout(()=>{if(!(window.YT&&window.YT.Player)){ytReady=null;rej(new Error('timeout'))}},9000)}));
 const vAdd=()=>{if(vplay&&vplay.last){vplay.ms+=Date.now()-vplay.last;vplay.last=null}};
-const vClose=fin=>{const vp=vplay;if(!vp)return;vAdd();vplay=null;try{ytP&&ytP.destroy&&ytP.destroy()}catch(e){}ytP=null;const dl=document.querySelector('.dlg.vdlg');if(dl)dl.remove();
+// 전체 화면: 브라우저는 진짜 전체 화면, 설치한 앱은 웹 전체 화면을 막아 두어서 영상 창을 화면 가득 키워요(세로로 들면 눕혀서)
+const vFull=on=>{const dl=document.querySelector('.dlg.vdlg');if(!dl)return;dl.classList.toggle('full',on);const b=dl.querySelector('#vfull');if(b)b.textContent=on?'작게 보기':'⛶ 전체 화면';
+ if(on){if(!isNative()&&dl.requestFullscreen)Promise.resolve(dl.requestFullscreen()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}
+ else if(document.fullscreenElement===dl)document.exitFullscreen().catch(()=>{})};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)vFull(false)});
+const vClose=fin=>{const vp=vplay;if(!vp)return;vAdd();vplay=null;vFull(false);try{ytP&&ytP.destroy&&ytP.destroy()}catch(e){}ytP=null;const dl=document.querySelector('.dlg.vdlg');if(dl)dl.remove();
  const dur=vp.dur||0,enough=fin||(dur>0&&vp.ms/1000>=dur*.8);if(enough)return vdone(vp.v,vp.ms||dur*1000);
  if(vp.ms>0){const d=day();d.vsec=(d.vsec||0)+vp.ms/1000;save()}toast('영상을 끝까지 보면 다음으로 넘어가요')};
 const vFallback=()=>{const dl=document.querySelector('.dlg.vdlg');if(!dl||!vplay)return;const b=dl.querySelector('.vfb');if(b)b.hidden=false;const p=dl.querySelector('#ytp');if(p)p.innerHTML='<p class="note" style="padding:20px">이 영상은 앱 안에서 재생할 수 없어요. 아래 버튼으로 유튜브에서 보고, 다 보면 이 앱으로 돌아와요.</p>'};
 const openVid=(id,title,v,href)=>{vClose(false);const dl=document.createElement('div');dl.className='dlg vdlg';
- dl.innerHTML=`<div class="vbox"><div class="vhead"><b class="jua">${esc(title||'영상')}</b><button class="ghost small" id="vclose">닫기</button></div><div class="vwrap"><div id="ytp"></div></div><p class="note">끝까지 보면 바로 다음으로 넘어가요.</p><div class="vfb" hidden><a class="vid ext" data-vs="${esc(v.sid+':'+v.ui)}" href="${esc(href)}" target="_blank" rel="noopener">유튜브에서 보기</a></div></div>`;
+ dl.innerHTML=`<div class="vbox"><div class="vhead"><b class="jua">${esc(title||'영상')}</b><span class="vbtn"><button class="ghost small" id="vfull">⛶ 전체 화면</button><button class="ghost small" id="vclose">닫기</button></span></div><div class="vwrap"><div id="ytp"></div></div><p class="note">끝까지 보면 바로 다음으로 넘어가요.</p><div class="vfb" hidden><a class="vid ext" data-vs="${esc(v.sid+':'+v.ui)}" href="${esc(href)}" target="_blank" rel="noopener">유튜브에서 보기</a></div></div>`;
  document.body.appendChild(dl);vplay={v,ms:0,last:null,dur:0};
- dl.addEventListener('click',ev=>{if(ev.target.id==='vclose')vClose(false);const ax=ev.target.closest&&ev.target.closest('a.ext');if(ax){vopen=Object.assign({},v,{at:Date.now()});vplay=null;try{ytP&&ytP.destroy&&ytP.destroy()}catch(e){}dl.remove()}});
- ytApi().then(Y=>{if(!vplay)return;ytP=new Y.Player('ytp',{host:'https://www.youtube-nocookie.com',videoId:id,width:'100%',height:'100%',playerVars:{rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,fs:1,autoplay:1},
+ dl.addEventListener('click',ev=>{if(ev.target.id==='vclose')return vClose(false);if(ev.target.id==='vfull')return vFull(!dl.classList.contains('full'));const ax=ev.target.closest&&ev.target.closest('a.ext');if(ax){vopen=Object.assign({},v,{at:Date.now()});vplay=null;try{ytP&&ytP.destroy&&ytP.destroy()}catch(e){}dl.remove()}});
+ ytApi().then(Y=>{if(!vplay)return;ytP=new Y.Player('ytp',{host:'https://www.youtube-nocookie.com',videoId:id,width:'100%',height:'100%',playerVars:{rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,fs:0,autoplay:1},
   events:{onReady:e=>{try{vplay&&(vplay.dur=e.target.getDuration()||0)}catch(_){}},onError:()=>vFallback(),
    onStateChange:e=>{if(!vplay)return;const S=Y.PlayerState||{};if(e.data===S.PLAYING){vplay.last=Date.now();try{vplay.dur=vplay.dur||e.target.getDuration()}catch(_){}}else if(e.data===S.ENDED){vAdd();vClose(true)}else vAdd()}}})}).catch(()=>vFallback())};
 const startVQ=(sid,ui)=>{const av=new Set(st.notes.map(n=>n.t)),qs=[];for(const dd of [1,2]){const q=similar(sid,ui,dd,av,false,'c');if(q){av.add(q.t);qs.push(q)}}if(!qs.length)return toast('확인 문제를 만들지 못했어요');go({mode:'mix',label:'영상 확인 문제',vq:1,qs,av})};
@@ -2280,7 +2680,7 @@ const doPush=async()=>{if(!sc)return;if(syncBusy){pushT=setTimeout(doPush,1500);
   // 단아 기기: 그사이 부모님 폰이 바꾼 것(하루 문제 수 등)이 있으면 먼저 합치고 올려요
   if(!isParent()){const b0=await sGet(sc.id).catch(()=>null);if(b0&&b0.u&&b0.u!==sc.ru){const r0=await open_(b0,sc.k).catch(()=>null);if(r0&&!r0.empty){const keep=sess;st=migrate(mergeSt(migrate(r0),st));sess=keep;st.upd=Date.now();writeLocal();out=st}}}
   if(isParent()){const rs=await open_(await sGet(sc.id),sc.k);if(rs.empty)throw new Error('empty');rs.shop=st.shop;rs.pin=st.pin;{const u=Object.assign({},rs.nrule||{});for(const k in st.nrule||{})if(!u[k]||(st.nrule[k].at||0)>(u[k].at||0))u[k]=st.nrule[k];rs.nrule=u}if((st.goalAt||0)>(rs.goalAt||0)){rs.goal=st.goal;rs.ses=st.ses;rs.start=st.start;rs.goalAt=st.goalAt}
-   (rs.buys||[]).forEach(x=>{const m=(st.buys||[]).find(y=>y.given&&y.n===x.n&&y.c===x.c&&y.date===x.date&&!x.given);if(m)x.given=m.given});
+   (rs.buys||[]).forEach(x=>{const m=(st.buys||[]).find(y=>y.given&&y.n===x.n&&y.c===x.c&&y.date===x.date&&(y.at||0)===(x.at||0)&&!x.given);if(m)x.given=m.given});
    rs.upd=Date.now();out=rs;st=migrate(JSON.parse(JSON.stringify(rs)));writeLocal()}
   await sPut(sc.id,await seal(out,sc.k));sc.ru=out.upd;sc.at=Date.now();saveSc();setSync('☁️ 가족 연결됨')}catch(e){setSync(e.message==='gone'?'⚠️ 연결 코드 확인 필요':e.message==='empty'?'☁️ 단아 기기 연결 기다리는 중':'이 기기에 저장 (연결 대기)')}finally{syncBusy=false}};
 pushHook=()=>{if(!sc)return;if(isParent()&&!pUnlock)return;clearTimeout(pushT);pushT=setTimeout(doPush,isParent()?300:3000)};
@@ -2354,13 +2754,13 @@ const joinLanding=code=>{const d=document.createElement('div');d.className='dlg'
   if(id==='lcopy'){try{await navigator.clipboard.writeText(code);toast('코드를 복사했어요')}catch(_){toast(code)}}
   if(id==='lweb'){d.remove();joinAsk(code)}})};
 const handleJoinUrl=u=>{const code=codeFromUrl(u);if(!code)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(isNative())joinAsk(code);else joinLanding(code);return true};
-handleJoinUrl(location.hash);
-addEventListener('hashchange',()=>handleJoinUrl(location.hash));
+if(/^#rec=/.test(location.hash)||sessionStorage.getItem('dana-rec'))handleRec();else handleJoinUrl(location.hash);
+addEventListener('hashchange',()=>/^#rec=/.test(location.hash)?handleRec():handleJoinUrl(location.hash));
 (()=>{const c=window.Capacitor;if(!isNative())return;const A=(c.Plugins&&c.Plugins.App)||(c.isPluginAvailable&&c.isPluginAvailable('App')&&c.registerPlugin&&c.registerPlugin('App'));if(!A)return;
  try{A.addListener('appUrlOpen',e=>handleJoinUrl(e&&e.url));A.getLaunchUrl&&A.getLaunchUrl().then(r=>r&&r.url&&handleJoinUrl(r.url)).catch(()=>{})}catch(e){}})();
 
 // ===== 공부 알림 (안드로이드 앱에서만) =====
-const APPV='2026.12.27a',APPNO='1.5',APPDATE='2026-12-27 10:00';
+const APPV='2026.12.31a',APPNO='1.6',APPDATE='2026-12-31';
 const NK='dana-noti';
 const capN=()=>{const c=window.Capacitor;if(!c||!(c.isNativePlatform&&c.isNativePlatform()))return null;return (c.Plugins&&c.Plugins.LocalNotifications)||(c.registerPlugin&&c.registerPlugin('LocalNotifications'))||null};
 let noti=(()=>{try{return Object.assign({on:true,h:18,m:0,asked:false},JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){return{on:true,h:18,m:0,asked:false}}})();
